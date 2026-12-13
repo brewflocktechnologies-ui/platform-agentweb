@@ -3,6 +3,16 @@
   Put these classes on P* components. They are unlayered, so they win over Nuxt UI's utilities.
 */
 
+/* The design uses the font's own line height; the kit's text utilities set a fixed one. */
+.bf-btn,
+.bf-link-btn,
+.bf-input input,
+.bf-tabs [data-slot='trigger'],
+.bf-nav [data-slot='link'],
+.bf-breadcrumbs [data-slot='link'] {
+  line-height: normal;
+}
+
 /* Buttons */
 .bf-btn {
   justify-content: center;
@@ -157,4 +167,104 @@
   color: var(--bf-on-primary-container);
   font-size: 12px;
   font-weight: 700;
+}
+
+/* Floating panels (PPopover). The panel's content carries .bf-popover. */
+[data-slot='content']:has(> .bf-popover) {
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-bg);
+  box-shadow: var(--bf-shadow-lg);
+  --tw-ring-shadow: 0 0 #0000;
+}
+[data-slot='content']:has(> .profile-menu) {
+  border-radius: 12px;
+}
+
+/* Segmented tabs (PTabs). */
+.bf-tabs {
+  width: auto;
+}
+.bf-tabs [data-slot='list'] {
+  display: inline-flex;
+  width: auto;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--ui-bg-elevated);
+}
+.bf-tabs [data-slot='indicator'] {
+  display: none;
+}
+.bf-tabs [data-slot='trigger'] {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 6px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bf-tabs [data-slot='trigger'][data-state='active'] {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  box-shadow: var(--bf-shadow-sm);
+}
+
+/* Sidebar navigation (PNavigationMenu). */
+.bf-nav {
+  flex: 1;
+  align-items: flex-start;
+  width: 100%;
+}
+.bf-nav [data-slot='list'] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.bf-nav [data-slot='link'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ui-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bf-nav [data-slot='link']::before {
+  display: none;
+}
+.bf-nav [data-slot='link']:hover {
+  background: var(--ui-bg-muted);
+  color: var(--ui-text);
+}
+.bf-nav [data-slot='link'][data-active] {
+  background: var(--bf-primary-container);
+  color: var(--bf-on-primary-container);
+  font-weight: 600;
+}
+.sidebar.is-collapsed .bf-nav [data-slot='link'] {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Topbar breadcrumb (PBreadcrumb). */
+.bf-breadcrumbs [data-slot='list'] {
+  gap: 8px;
+}
+.bf-breadcrumbs [data-slot='link'],
+.bf-breadcrumbs [data-slot='separator'] {
+  color: var(--ui-text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.bf-breadcrumbs [data-slot='item']:last-child [data-slot='link'] {
+  color: var(--ui-text);
+  font-weight: 600;
 }
