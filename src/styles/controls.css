@@ -187,6 +187,7 @@
 }
 .bf-tabs [data-slot='list'] {
   display: inline-flex;
+  align-self: flex-start;
   width: auto;
   gap: 4px;
   padding: 4px;
@@ -267,4 +268,86 @@
 .bf-breadcrumbs [data-slot='item']:last-child [data-slot='link'] {
   color: var(--ui-text);
   font-weight: 600;
+}
+
+/* Cards (PCard). */
+.bf-card {
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-bg);
+  box-shadow: none;
+}
+
+/* Data table (PTable). */
+.bf-table {
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-bg);
+}
+.bf-table table {
+  width: 100%;
+  min-width: 680px;
+  overflow: visible;
+}
+.bf-table thead tr::after,
+.bf-table [data-slot='separator'] {
+  display: none;
+}
+.bf-table th {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg-muted);
+  color: var(--ui-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.bf-table td {
+  padding: 14px 18px;
+  color: var(--ui-text);
+  font-size: 13px;
+  line-height: normal;
+}
+.bf-table tbody tr:hover td {
+  background: var(--ui-bg-muted);
+}
+
+/* Dialogs (PModal). */
+[data-slot='overlay'] {
+  background: rgb(20 18 18 / 45%);
+}
+.bf-modal[data-slot='content'] {
+  max-width: 440px;
+  padding: 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  box-shadow: var(--bf-shadow-lg);
+}
+.bf-modal[data-slot='content'] > * {
+  border: 0;
+}
+.bf-modal [data-slot='header'] {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  margin-bottom: 18px;
+}
+.bf-modal [data-slot='title'] {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: normal;
+}
+.bf-modal [data-slot='description'] {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: normal;
+}
+.bf-modal [data-slot='body'] {
+  padding: 0;
 }

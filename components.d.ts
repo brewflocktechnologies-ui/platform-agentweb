@@ -20,6 +20,7 @@ declare module 'vue' {
     IconSun: typeof import('./src/components/icons/IconSun.vue')['default']
     IconUser: typeof import('./src/components/icons/IconUser.vue')['default']
     IconUserGroup: typeof import('./src/components/icons/IconUserGroup.vue')['default']
+    LoadError: typeof import('./src/components/LoadError.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

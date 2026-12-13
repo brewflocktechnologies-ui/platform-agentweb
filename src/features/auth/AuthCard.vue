@@ -220,9 +220,6 @@ function forgotPassword() {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.pill-field :deep([data-slot='container']) {
-  margin-top: 0;
-}
 .pill-input :deep(input) {
   height: 42px;
   padding: 0 16px 0 40px;
