@@ -7,7 +7,7 @@ import {
 } from '@brewflocktechnologies-ui/ui-kit'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import mascot from '@/assets/robot-mascot.png'
+import mascot from '@/assets/robot-mascot.webp'
 import AuthCard from '@/features/auth/AuthCard.vue'
 
 type Mode = 'login' | 'signup'
