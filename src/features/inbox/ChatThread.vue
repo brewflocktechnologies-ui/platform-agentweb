@@ -214,7 +214,7 @@ function take() {
   border-radius: 12px;
   font-size: 13.5px;
   line-height: 1.5;
-  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
 }
 .bf-message.from-customer :deep([data-slot='content']) {
   border: 1px solid var(--ui-border);
