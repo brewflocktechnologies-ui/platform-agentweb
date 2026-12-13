@@ -1,0 +1,30 @@
+[
+  {
+    "id": "n1",
+    "title": "Sarah Jenkins requested a human handoff",
+    "source": "Inbox",
+    "minutesAgo": 2,
+    "unread": true
+  },
+  {
+    "id": "n2",
+    "title": "Support Agent resolved 14 tickets",
+    "source": "AI Agents",
+    "minutesAgo": 18,
+    "unread": true
+  },
+  {
+    "id": "n3",
+    "title": "Jordan Taylor joined Platform team",
+    "source": "Human Agents",
+    "minutesAgo": 60,
+    "unread": false
+  },
+  {
+    "id": "n4",
+    "title": "PCI DSS v4.0 Audit indexed successfully",
+    "source": "Knowledge Base",
+    "minutesAgo": 180,
+    "unread": false
+  }
+]
