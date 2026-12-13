@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {
-  PBadge,
+  PAgentCard,
   PButton,
-  PCard,
+  PPageHeader,
   PSkeleton,
+  PStatCard,
   usePlatformToast,
 } from '@brewflocktechnologies-ui/ui-kit'
 import { ref } from 'vue'
@@ -31,13 +32,14 @@ function retry() {
 
 <template>
   <section class="screen-page">
-    <header class="page-head">
-      <div>
-        <h1>AI Agents</h1>
-        <p>Monitor autonomous support, research, and knowledge agents across your workspace.</p>
-      </div>
-      <PButton class="bf-btn bf-btn-primary" @click="creating = true">+ Create Agent</PButton>
-    </header>
+    <PPageHeader
+      title="AI Agents"
+      description="Monitor autonomous support, research, and knowledge agents across your workspace."
+    >
+      <template #actions>
+        <PButton class="bf-btn bf-btn-primary" @click="creating = true">+ Create Agent</PButton>
+      </template>
+    </PPageHeader>
 
     <LoadError
       v-if="kpis.isError.value || agents.isError.value"
@@ -56,27 +58,24 @@ function retry() {
     <template v-else>
       <ul class="kpi-grid">
         <li v-for="kpi in kpis.data.value" :key="kpi.id">
-          <PCard class="bf-card kpi-card">
-            <p class="kpi-label">{{ kpi.label }}</p>
-            <p class="kpi-value">{{ kpi.value }}</p>
-            <p class="kpi-sub">{{ kpi.note }}</p>
-          </PCard>
+          <PStatCard :label="kpi.label" :value="kpi.value" :note="kpi.note" />
         </li>
       </ul>
 
       <ul class="agents-grid">
         <li v-for="agent in agents.data.value" :key="agent.id">
-          <PCard class="bf-card agent-card">
-            <div class="agent-top"><PBadge class="bf-badge badge-active">Active</PBadge></div>
-            <h2>{{ agent.name }}</h2>
-            <p>{{ agent.description }}</p>
-            <div class="agent-foot">
-              <span>{{ agent.footnote }}</span>
+          <PAgentCard
+            :name="agent.name"
+            :description="agent.description"
+            status="Active"
+            :footnote="agent.footnote"
+          >
+            <template #action>
               <PButton class="bf-link-btn" variant="link" @click="configure(agent.name)">
                 Configure →<span class="sr-only"> {{ agent.name }}</span>
               </PButton>
-            </div>
-          </PCard>
+            </template>
+          </PAgentCard>
         </li>
       </ul>
     </template>
@@ -100,84 +99,6 @@ function retry() {
 .kpi-grid > li,
 .agents-grid > li {
   display: grid;
-}
-
-.kpi-card {
-  box-shadow: var(--bf-shadow-sm);
-  transition:
-    transform 0.24s var(--bf-ease),
-    box-shadow 0.24s var(--bf-ease);
-}
-.kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--bf-shadow-md);
-}
-.kpi-card :deep([data-slot='body']) {
-  padding: 20px 22px;
-}
-.kpi-label {
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ui-text-muted);
-}
-.kpi-value {
-  margin-bottom: 6px;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.kpi-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ui-primary);
-}
-
-.agent-card {
-  transition:
-    transform 0.24s var(--bf-ease),
-    border-color 0.24s,
-    box-shadow 0.24s;
-}
-.agent-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--ui-border-accented);
-  box-shadow: var(--bf-shadow-md);
-}
-.agent-card :deep([data-slot='body']) {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  padding: 22px;
-}
-.agent-top {
-  display: flex;
-}
-.badge-active {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: normal;
-}
-.agent-card h2 {
-  font-size: 16px;
-  font-weight: 700;
-}
-.agent-card p {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ui-text-muted);
-}
-.agent-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--ui-border);
-  font-size: 12px;
-  color: var(--ui-text-muted);
 }
 
 @media (max-width: 979px) {

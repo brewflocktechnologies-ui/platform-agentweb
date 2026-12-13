@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
-  PAvatar,
   PBadge,
   PButton,
+  PEmptyState,
+  PIdentity,
   PInput,
+  PPageHeader,
   PSkeleton,
   PTable,
   PTabs,
@@ -56,12 +58,11 @@ function invite() {
 
 <template>
   <section class="screen-page">
-    <header class="page-head">
-      <div>
-        <h1>Human Agents</h1>
-        <p>The people behind your AI — who picks up when a conversation needs a human.</p>
-      </div>
-      <div class="head-actions">
+    <PPageHeader
+      title="Human Agents"
+      description="The people behind your AI — who picks up when a conversation needs a human."
+    >
+      <template #actions>
         <PInput
           v-model="search"
           class="bf-input search-box"
@@ -72,8 +73,8 @@ function invite() {
           aria-label="Search people"
         />
         <PButton class="bf-btn bf-btn-primary" @click="invite">+ Invite agent</PButton>
-      </div>
-    </header>
+      </template>
+    </PPageHeader>
 
     <PTabs v-model="tab" class="bf-tabs people-tabs" :items="TABS">
       <template #content="{ item }">
@@ -97,13 +98,7 @@ function invite() {
           >
             <template #caption><span class="sr-only">Human agents</span></template>
             <template #name-cell="{ row }">
-              <div class="agent-cell">
-                <PAvatar class="bf-avatar" :alt="personOf(row).name" aria-hidden="true" />
-                <div>
-                  <strong>{{ personOf(row).name }}</strong>
-                  <span>{{ personOf(row).email }}</span>
-                </div>
-              </div>
+              <PIdentity :name="personOf(row).name" :detail="personOf(row).email" />
             </template>
             <template #presence-cell="{ row }">
               <PBadge
@@ -122,7 +117,12 @@ function invite() {
             </template>
           </PTable>
         </template>
-        <p v-else class="tab-empty">The {{ item.label }} view is not part of this version yet.</p>
+        <PEmptyState
+          v-else
+          kind="no-results"
+          :title="`The ${item.label} view is not part of this version yet`"
+          description=""
+        />
       </template>
     </PTabs>
 
@@ -133,12 +133,6 @@ function invite() {
 </template>
 
 <style scoped>
-.head-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
 .search-box {
   width: 260px;
 }
@@ -151,30 +145,7 @@ function invite() {
   flex-direction: column;
   gap: 8px;
 }
-.agent-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.agent-cell strong {
-  display: block;
-  font-size: 14px;
-}
-.agent-cell span {
-  font-size: 12px;
-  color: var(--ui-text-muted);
-}
-.tab-empty {
-  padding: 32px;
-  border: 1px solid var(--ui-border);
-  border-radius: 16px;
-  background: var(--ui-bg);
-  font-size: 13px;
-  text-align: center;
-  color: var(--ui-text-muted);
-}
 @media (max-width: 599px) {
-  .head-actions,
   .search-box {
     width: 100%;
   }

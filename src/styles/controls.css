@@ -1,10 +1,13 @@
 /*
-  The design's look for kit controls, ported from the prototype's stylesheet (plan decision D1).
-  Put these classes on P* components. They are unlayered, so they win over Nuxt UI's utilities.
+  The Brewflock theme for the design system, ported from the prototype's stylesheet (plan decision D1).
+  The bf-* classes go on single P* controls. The [data-part] selectors reach the parts that the design
+  system's own components draw. Everything here is unlayered, so it wins over Nuxt UI's utilities.
 */
 
 /* The design uses the font's own line height; the kit's text utilities set a fixed one. */
 .bf-btn,
+[data-part='primary-action'],
+[data-part='secondary-action'],
 .bf-link-btn,
 .bf-input input,
 .bf-tabs [data-slot='trigger'],
@@ -14,7 +17,9 @@
 }
 
 /* Buttons */
-.bf-btn {
+.bf-btn,
+[data-part='primary-action'],
+[data-part='secondary-action'] {
   justify-content: center;
   height: 42px;
   padding: 0 18px;
@@ -33,19 +38,25 @@
 }
 .bf-btn-primary,
 .bf-btn-primary:hover,
-.bf-btn-primary:active {
+.bf-btn-primary:active,
+[data-part='primary-action'],
+[data-part='primary-action']:hover,
+[data-part='primary-action']:active {
   background-color: var(--ui-primary);
   color: var(--ui-text-inverted);
 }
-.bf-btn-primary:hover {
+.bf-btn-primary:hover,
+[data-part='primary-action']:hover {
   opacity: 0.94;
   transform: translateY(-1px);
   box-shadow: var(--bf-shadow-sm);
 }
-.bf-btn-primary:active {
+.bf-btn-primary:active,
+[data-part='primary-action']:active {
   transform: translateY(0) scale(0.99);
 }
-.bf-btn-outline {
+.bf-btn-outline,
+[data-part='secondary-action'] {
   height: 38px;
   padding: 0 14px;
   border: 1px solid var(--ui-border-accented);
@@ -55,7 +66,9 @@
   box-shadow: none;
 }
 .bf-btn-outline:hover,
-.bf-btn-outline:active {
+.bf-btn-outline:active,
+[data-part='secondary-action']:hover,
+[data-part='secondary-action']:active {
   background-color: var(--ui-bg-muted);
 }
 .bf-btn-md {
@@ -143,7 +156,8 @@
 }
 
 /* Pills */
-.bf-badge {
+.bf-badge,
+[data-part='status-badge'] {
   padding: 3px 10px;
   border-radius: 9999px;
   background-color: var(--bf-primary-container);
@@ -158,12 +172,14 @@
 }
 
 /* Initials avatar */
-.bf-avatar {
+.bf-avatar,
+[data-part='avatar'] > * {
   width: 34px;
   height: 34px;
   background-color: var(--bf-primary-container);
 }
-.bf-avatar span {
+.bf-avatar span,
+[data-part='avatar'] > * span {
   color: var(--bf-on-primary-container);
   font-size: 12px;
   font-weight: 700;
@@ -278,12 +294,40 @@
   font-weight: 600;
 }
 
-/* Cards (PCard). */
-.bf-card {
+/* Cards: PStatCard and PAgentCard. */
+[data-part='stat-card'],
+[data-part='agent-card'] {
   border: 1px solid var(--ui-border);
   border-radius: 16px;
   background: var(--ui-bg);
   box-shadow: none;
+  transition:
+    transform 0.24s var(--bf-ease),
+    border-color 0.24s,
+    box-shadow 0.24s var(--bf-ease);
+}
+[data-part='stat-card'] {
+  box-shadow: var(--bf-shadow-sm);
+}
+[data-part='stat-card']:hover,
+[data-part='agent-card']:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--bf-shadow-md);
+}
+[data-part='agent-card']:hover {
+  border-color: var(--ui-border-accented);
+}
+[data-part='stat-card'] [data-slot='body'] {
+  padding: 20px 22px;
+}
+[data-part='agent-card'] [data-slot='body'] {
+  height: 100%;
+  padding: 22px;
+}
+[data-part='agent-card'] [data-part='status-badge'] {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: normal;
 }
 
 /* Data table (PTable). */
@@ -324,38 +368,52 @@
   background: var(--ui-bg-muted);
 }
 
-/* Dialogs (PModal). */
+/* Dialogs: PFormDialog. It is teleported, so its panel is found by what it holds. */
 [data-slot='overlay'] {
   background: rgb(20 18 18 / 45%);
 }
-.bf-modal[data-slot='content'] {
-  max-width: 440px;
+[data-slot='content']:has([data-part='form-dialog']) {
   padding: 24px;
   border: 1px solid var(--ui-border);
   border-radius: 16px;
   box-shadow: var(--bf-shadow-lg);
 }
-.bf-modal[data-slot='content'] > * {
+[data-slot='content']:has([data-part='form-dialog']) > * {
   border: 0;
 }
-.bf-modal [data-slot='header'] {
+[data-slot='content']:has([data-part='form-dialog']) [data-slot='header'] {
   display: block;
   min-height: 0;
   padding: 0;
   margin-bottom: 18px;
 }
-.bf-modal [data-slot='title'] {
+[data-slot='content']:has([data-part='form-dialog']) [data-slot='title'] {
   margin-bottom: 6px;
   font-size: 18px;
   font-weight: 700;
   line-height: normal;
 }
-.bf-modal [data-slot='description'] {
+[data-slot='content']:has([data-part='form-dialog']) [data-slot='description'] {
   margin: 0;
   color: var(--ui-text-muted);
   font-size: 13px;
   line-height: normal;
 }
-.bf-modal [data-slot='body'] {
+[data-slot='content']:has([data-part='form-dialog']) [data-slot='body'] {
   padding: 0;
+}
+[data-part='form-dialog'] label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+}
+/* The control's wrapper, which the kit's form field gives no data-slot. */
+[data-part='form-dialog'] .bf-field > div + div {
+  margin-top: 0;
+}
+[data-part='form-dialog'] [data-slot='error'] {
+  margin-top: 6px;
+  font-size: 12px;
 }
