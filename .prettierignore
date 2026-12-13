@@ -1,6 +1,5 @@
 dist
 coverage
-vendor
 pnpm-lock.yaml
 auto-imports.d.ts
 components.d.ts

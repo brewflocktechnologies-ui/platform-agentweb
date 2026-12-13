@@ -13,7 +13,6 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
-      'vendor/**',
       'auto-imports.d.ts',
       'components.d.ts',
     ],
