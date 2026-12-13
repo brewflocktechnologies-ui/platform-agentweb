@@ -3,7 +3,8 @@ import { PErrorPage } from '@brewflocktechnologies-ui/ui-kit'
 </script>
 
 <template>
-  <main id="main-content" class="app-view flex" tabindex="-1">
+  <!-- The error page brings its own main landmark. -->
+  <div class="app-view flex">
     <PErrorPage :status="404" to="/agents" />
-  </main>
+  </div>
 </template>

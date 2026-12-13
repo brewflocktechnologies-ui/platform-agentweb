@@ -37,7 +37,7 @@ const items = computed(() =>
 </script>
 
 <template>
-  <div class="sidebar" :class="{ 'is-collapsed': collapsed }">
+  <aside class="sidebar" :class="{ 'is-collapsed': collapsed }" aria-label="Sidebar">
     <div class="sidebar-top">
       <div class="logo-wrap">
         <div class="logo-mark" aria-hidden="true">B</div>
@@ -82,7 +82,7 @@ const items = computed(() =>
     </PNavigationMenu>
 
     <ProfileMenu :collapsed="collapsed" />
-  </div>
+  </aside>
 </template>
 
 <style scoped>

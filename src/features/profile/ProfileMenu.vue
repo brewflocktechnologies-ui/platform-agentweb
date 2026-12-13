@@ -38,16 +38,17 @@ async function logOut() {
       :class="{ 'is-collapsed': collapsed }"
       color="neutral"
       variant="ghost"
-      :aria-label="`Account menu: ${name}, ${status}`"
     >
-      <span class="avatar-wrap">
+      <!-- The button is named by the text it shows, so speech control can find it. -->
+      <span class="avatar-wrap" aria-hidden="true">
         <PAvatar class="bf-avatar" :alt="name" />
-        <span class="status-dot" :class="{ offline: !session.online }" aria-hidden="true" />
+        <span class="status-dot" :class="{ offline: !session.online }" />
       </span>
-      <span v-if="!collapsed" class="profile-meta">
+      <span class="profile-meta" :class="{ 'sr-only': collapsed }">
         <strong>{{ name }}</strong>
         <span>{{ status }}</span>
       </span>
+      <span class="sr-only">, account menu</span>
     </PButton>
 
     <template #content>
