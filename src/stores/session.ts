@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { api, type User } from '@/api'
+import { queryClient } from '@/queries/client'
 import { readStored, writeStored } from './storage'
 
 const KEY = 'bf-session'
@@ -29,6 +30,8 @@ export const useSessionStore = defineStore('session', () => {
 
   function signOut() {
     user.value = null
+    // Nothing fetched for this person may reach whoever signs in next.
+    queryClient.clear()
   }
 
   function toggleOnline() {
