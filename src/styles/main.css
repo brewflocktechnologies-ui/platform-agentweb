@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import '@brewflocktechnologies-ui/ui-kit/style.css';
+@source '../../node_modules/@brewflocktechnologies-ui/ui-kit/dist';
