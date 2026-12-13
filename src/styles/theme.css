@@ -1,0 +1,97 @@
+/*
+  Brewflock design tokens mapped onto Nuxt UI's CSS variables, so every kit component picks them up.
+  The design system's own theming only accepts Tailwind palettes and rejects red, so the app sets the
+  variables itself (plan decision D1). These rules are unlayered on purpose: they beat Nuxt UI's @layer theme.
+*/
+@theme {
+  --font-sans: 'Brewflock Sans', sans-serif;
+}
+
+/* Colours the design has and Nuxt UI does not, exposed as utilities such as bg-primary-container. */
+@theme inline {
+  --color-primary-container: var(--bf-primary-container);
+  --color-on-primary-container: var(--bf-on-primary-container);
+  --color-secondary-container: var(--bf-secondary-container);
+  --color-tertiary-container: var(--bf-tertiary-container);
+  --color-on-tertiary-container: var(--bf-on-tertiary-container);
+  --color-surface: var(--bf-surface);
+  --color-online: var(--bf-online);
+
+  /* Radius scale of the design. .bf-pill raises the control radius for the sign-in screen. */
+  --radius-md: var(--bf-radius-control, 8px);
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+}
+
+:root,
+.light {
+  --bf-primary-container: #ffdad9;
+  --bf-on-primary-container: #410006;
+  --bf-secondary-container: #ffdbca;
+  --bf-tertiary-container: #ffdea6;
+  --bf-on-tertiary-container: #291800;
+  --bf-surface: #fffbff;
+  --bf-online: #16a34a;
+  --bf-shadow-sm: 0 2px 8px rgba(32, 26, 26, 0.05);
+  --bf-shadow-md: 0 10px 30px rgba(32, 26, 26, 0.08);
+  --bf-shadow-lg: 0 20px 50px rgba(32, 26, 26, 0.14);
+  --bf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ui-primary: #b00020;
+  --ui-error: #ba1a1a;
+  --ui-success: #16a34a;
+  --ui-warning: #805600;
+
+  --ui-text-dimmed: #857374;
+  --ui-text-muted: #524344;
+  --ui-text-toned: #524344;
+  --ui-text: #201a1a;
+  --ui-text-highlighted: #201a1a;
+  --ui-text-inverted: #ffffff;
+
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #faf0f0;
+  --ui-bg-elevated: #f4eaea;
+  --ui-bg-accented: #eee3e3;
+  --ui-bg-inverted: #201a1a;
+
+  --ui-border: #d8c2c2;
+  --ui-border-muted: #d8c2c2;
+  --ui-border-accented: #857374;
+  --ui-border-inverted: #201a1a;
+}
+
+.dark {
+  --bf-primary-container: #930019;
+  --bf-on-primary-container: #ffdad9;
+  --bf-secondary-container: #7d2c00;
+  --bf-tertiary-container: #614000;
+  --bf-on-tertiary-container: #ffdea6;
+  --bf-surface: #141212;
+  --bf-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --bf-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --bf-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  --ui-primary: #ffb3b5;
+  --ui-error: #ffb4ab;
+  --ui-warning: #f7be54;
+
+  --ui-text-dimmed: #a08c8c;
+  --ui-text-muted: #d8c2c2;
+  --ui-text-toned: #d8c2c2;
+  --ui-text: #ede0df;
+  --ui-text-highlighted: #ede0df;
+  --ui-text-inverted: #680014;
+
+  --ui-bg: #0f0d0d;
+  --ui-bg-muted: #1c1919;
+  --ui-bg-elevated: #201c1c;
+  --ui-bg-accented: #2b2626;
+  --ui-bg-inverted: #ede0df;
+
+  --ui-border: #524344;
+  --ui-border-muted: #524344;
+  --ui-border-accented: #a08c8c;
+  --ui-border-inverted: #ede0df;
+}

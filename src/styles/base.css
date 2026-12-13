@@ -1,0 +1,20 @@
+/* Page-level rules from the prototype. */
+html,
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--ui-bg-muted);
+  color: var(--ui-text);
+  transition:
+    background-color 0.35s var(--bf-ease),
+    color 0.35s var(--bf-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

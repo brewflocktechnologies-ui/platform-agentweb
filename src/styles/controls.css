@@ -1,0 +1,160 @@
+/*
+  The design's look for kit controls, ported from the prototype's stylesheet (plan decision D1).
+  Put these classes on P* components. They are unlayered, so they win over Nuxt UI's utilities.
+*/
+
+/* Buttons */
+.bf-btn {
+  justify-content: center;
+  height: 42px;
+  padding: 0 18px;
+  gap: 8px;
+  border-radius: var(--bf-radius-control, 8px);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--bf-ease),
+    opacity 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.bf-btn-primary,
+.bf-btn-primary:hover,
+.bf-btn-primary:active {
+  background-color: var(--ui-primary);
+  color: var(--ui-text-inverted);
+}
+.bf-btn-primary:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: var(--bf-shadow-sm);
+}
+.bf-btn-primary:active {
+  transform: translateY(0) scale(0.99);
+}
+.bf-btn-outline {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-border-accented);
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: 13px;
+  box-shadow: none;
+}
+.bf-btn-outline:hover,
+.bf-btn-outline:active {
+  background-color: var(--ui-bg-muted);
+}
+.bf-btn-md {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+.bf-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.bf-btn-block {
+  width: 100%;
+}
+
+/* Square bordered icon button (topbar, sidebar, panels). */
+.bf-icon-btn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background-color: var(--ui-bg);
+  color: var(--ui-text-muted);
+  cursor: pointer;
+}
+.bf-icon-btn:hover,
+.bf-icon-btn:active {
+  background-color: var(--ui-bg-muted);
+  color: var(--ui-text);
+}
+.bf-icon-btn-sm {
+  width: 28px;
+  height: 28px;
+}
+
+/* Text-only action, for example "Configure" or "Mark all read". */
+.bf-link-btn {
+  padding: 0;
+  background: none;
+  color: var(--ui-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bf-link-btn:hover,
+.bf-link-btn:active {
+  background: none;
+  color: var(--ui-primary);
+  text-decoration: underline;
+}
+.bf-link-btn-muted,
+.bf-link-btn-muted:hover,
+.bf-link-btn-muted:active {
+  color: var(--ui-text-muted);
+}
+
+/* Text fields. The class lands on the wrapper, so the rules reach the control inside. */
+.bf-input {
+  width: 100%;
+}
+.bf-input input {
+  height: 38px;
+  padding-inline: 12px;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: var(--bf-radius-control, 8px);
+  background-color: var(--ui-bg);
+  font-size: 13px;
+  box-shadow: none;
+}
+.bf-input-lg input {
+  height: 42px;
+  padding-inline: 14px;
+  font-size: 14px;
+}
+.bf-input input:focus-visible {
+  border-color: var(--ui-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bf-primary-container);
+}
+
+/* Pills */
+.bf-badge {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background-color: var(--bf-primary-container);
+  color: var(--bf-on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.bf-badge-tertiary {
+  background-color: var(--bf-tertiary-container);
+  color: var(--bf-on-tertiary-container);
+}
+
+/* Initials avatar */
+.bf-avatar {
+  width: 34px;
+  height: 34px;
+  background-color: var(--bf-primary-container);
+}
+.bf-avatar span {
+  color: var(--bf-on-primary-container);
+  font-size: 12px;
+  font-weight: 700;
+}
