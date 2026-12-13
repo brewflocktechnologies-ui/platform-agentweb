@@ -1,1 +1,78 @@
 # platform-agentweb
+
+The Brewflock support dashboard: sign-in, AI agents, human agents and a shared inbox. It is built from the
+prototype in `DESIGNS/Dashboard(N)`, with components from the `@brewflocktechnologies-ui/ui-kit` design system.
+
+Vue 3 · TypeScript · Pinia · TanStack Query · Vue Router · Nuxt UI (without Nuxt) · Tailwind 4 · Vite
+
+**There is no backend yet.** All data comes from JSON files, and sign-in accepts anything. It is a stand-in,
+not a security boundary.
+
+## Run it
+
+You need Node 22.12 or later and pnpm 10.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Check it
+
+```bash
+pnpm exec playwright install chromium   # once
+pnpm lint
+pnpm typecheck
+pnpm test          # unit and component tests
+pnpm test:e2e      # builds the app, then browser and accessibility tests (port 4173)
+pnpm build
+```
+
+## Where things are
+
+| Path                       | What                                                      |
+| -------------------------- | --------------------------------------------------------- |
+| `src/pages`, `src/layouts` | One file per screen, and the signed-in shell              |
+| `src/features`             | The parts of each screen                                  |
+| `src/api`                  | The `Api` interface and its mock                          |
+| `src/api/mock/data`        | The dummy data, as JSON                                   |
+| `src/queries`              | TanStack Query hooks: all server data goes through these  |
+| `src/stores`               | Pinia: who is signed in, and how the screen is arranged   |
+| `src/styles`               | `theme.css` (colours), `controls.css` (the design's look) |
+| `tests/unit`, `tests/e2e`  | Vitest and Playwright                                     |
+| `plan`                     | The plan, and design screenshots in `plan/reference`      |
+
+To connect a real backend, write another implementation of `Api` (`src/api/types.ts`) and export it from
+`src/api/index.ts`. The screens do not change. Changes made in the running app are lost on reload.
+
+## The design system packages
+
+The packages are installed from tarballs in `vendor/`, so no registry token is needed. The `ui-kit` tarball
+is built from the library's `feat/app-wrappers` branch, which adds the ten components this app needed.
+
+To move to the published packages once that branch is released:
+
+1. Add a GitHub token with `read:packages` to your own `~/.npmrc`, never to this repository:
+   `//npm.pkg.github.com/:_authToken=YOUR_TOKEN`
+2. In `package.json`, replace the three `file:vendor/...` entries with version numbers, and remove
+   `pnpm.overrides`.
+3. Run `pnpm install`, then all the checks above, and delete `vendor/`.
+
+The lint rules from `eslint-plugin-ds` keep app code on the design system: no `ui` prop, no raw palette
+classes or hard-coded colours, and no direct `@nuxt/ui` imports outside `main.ts`.
+
+## Where it differs from the prototype
+
+- Small screens work: the sidebar becomes a drawer and the inbox shows one pane at a time. Between 980px and
+  1180px the inbox filters move behind a button.
+- The "Remember me" checkbox uses the brand colour; the prototype had the browser's blue one.
+- Passwords are never prefilled. Name and email are prefilled in development only.
+- Buttons with nothing behind them say so (Configure, Forgot password, User Settings, Invite, Teams, Roles).
+- Added: a not-found page, loading and error states, a message for an empty agent name.
+- Only Sarah Jenkins' messages came from the prototype. The other two threads are invented.
+
+## Known problems in the kit (0.1.0)
+
+- Installing the `PlatformUI` plugin bundles every component, so this app does not install it.
+- `PErrorPage` puts its "Back" button outside its `<main>`. The accessibility test skips that one rule on the
+  not-found page.

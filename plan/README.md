@@ -2,7 +2,7 @@
 
 Build the prototype in `DESIGNS/Dashboard(N)` as a Vue app in `FE/APPS`, using the Brewflock design system.
 
-**Status: waiting for your review. No app code has been written.**
+**Status: all nine steps are built. See the [README](../README.md) for how to run and check the app.**
 
 ## Stack
 

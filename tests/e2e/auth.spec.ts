@@ -68,4 +68,7 @@ test('stays signed in across a reload, and logs out', async ({ page }) => {
 test('an unknown address shows the not-found page', async ({ page }) => {
   await page.goto('/nowhere')
   await expect(page).toHaveTitle(/Page not found/)
+  // Signed out, so the way back leads to the sign-in screen.
+  await page.getByRole('link', { name: 'Back to the inbox' }).click()
+  await expect(page).toHaveURL('/login')
 })

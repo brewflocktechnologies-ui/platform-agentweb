@@ -5,6 +5,6 @@ import { PErrorPage } from '@brewflocktechnologies-ui/ui-kit'
 <template>
   <!-- The error page brings its own main landmark. -->
   <div class="app-view flex">
-    <PErrorPage :status="404" to="/agents" />
+    <PErrorPage :status="404" to="/inbox" />
   </div>
 </template>

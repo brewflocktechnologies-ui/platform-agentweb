@@ -26,8 +26,8 @@
     ]
   },
   "dependencies": {
-    "@brewflocktechnologies-ui/ui-kit": "file:vendor\\brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz",
-    "@brewflocktechnologies-ui/ui-tokens": "file:vendor\\brewflocktechnologies-ui-ui-tokens-0.1.0.tgz",
+    "@brewflocktechnologies-ui/ui-kit": "file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz",
+    "@brewflocktechnologies-ui/ui-tokens": "file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz",
     "@iconify-json/lucide": "^1.2.166",
     "@nuxt/ui": "^4.13.2",
     "@tanstack/vue-query": "^5.108.7",
@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@brewflocktechnologies-ui/eslint-plugin-ds": "file:vendor\\brewflocktechnologies-ui-eslint-plugin-ds-0.1.0.tgz",
+    "@brewflocktechnologies-ui/eslint-plugin-ds": "file:vendor/brewflocktechnologies-ui-eslint-plugin-ds-0.1.0.tgz",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "1.66.0",
     "@types/node": "^22.20.8",

@@ -12,7 +12,7 @@ importers:
   .:
     dependencies:
       '@brewflocktechnologies-ui/ui-kit':
-        specifier: file:vendor\brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz
+        specifier: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz
         version: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz(@nuxt/ui@4.13.2(709231efa8ed7aafb5259dc1abf83247))(tailwindcss@4.3.5)(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
       '@brewflocktechnologies-ui/ui-tokens':
         specifier: file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz
@@ -43,7 +43,7 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.0)
       '@brewflocktechnologies-ui/eslint-plugin-ds':
-        specifier: file:vendor\brewflocktechnologies-ui-eslint-plugin-ds-0.1.0.tgz
+        specifier: file:vendor/brewflocktechnologies-ui-eslint-plugin-ds-0.1.0.tgz
         version: file:vendor/brewflocktechnologies-ui-eslint-plugin-ds-0.1.0.tgz(@brewflocktechnologies-ui/ui-tokens@file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)(vue-eslint-parser@10.5.1(eslint@9.39.5(jiti@2.7.0)))
       '@eslint/js':
         specifier: ^9.39.5
