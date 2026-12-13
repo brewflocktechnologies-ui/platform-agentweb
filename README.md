@@ -23,12 +23,17 @@ pnpm dev
 
 ```bash
 pnpm exec playwright install chromium   # once
+pnpm check         # lint, unit and component tests, type check and build
 pnpm lint
 pnpm typecheck
 pnpm test          # unit and component tests
 pnpm test:e2e      # builds the app, then browser and accessibility tests (port 4173)
 pnpm build
 ```
+
+`Jenkinsfile` runs these on every branch, plus the browser tests and an audit of the shipped dependencies. It
+does not deploy. Jenkins needs the Docker Pipeline plugin and a "Secret text" credential with the id
+`github-packages-read`, holding a GitHub token with only `read:packages`.
 
 ## Where things are
 

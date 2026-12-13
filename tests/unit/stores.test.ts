@@ -1,6 +1,8 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { queryClient } from '@/queries/client'
+import { queryKeys } from '@/queries/keys'
 import { useSessionStore } from '@/stores/session'
 import { useUiStore } from '@/stores/ui'
 import { initials, shortAge } from '@/utils/format'
@@ -21,6 +23,14 @@ describe('session store', () => {
     expect(useSessionStore().signedIn).toBe(true)
     useSessionStore().signOut()
     expect(useSessionStore().signedIn).toBe(false)
+  })
+
+  it('forgets the server data when signing out', async () => {
+    const session = useSessionStore()
+    await session.signIn()
+    queryClient.setQueryData(queryKeys.messages('c1'), [{ id: 'm1' }])
+    session.signOut()
+    expect(queryClient.getQueryData(queryKeys.messages('c1'))).toBeUndefined()
   })
 
   it('toggles online', () => {

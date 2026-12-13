@@ -4,6 +4,7 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import { createApp, h } from 'vue'
 import App from './App.vue'
+import { queryClient } from './queries/client'
 import { createAppRouter } from './router'
 import './styles/main.css'
 
@@ -13,8 +14,6 @@ import './styles/main.css'
 createApp({ render: () => h(UApp, null, { default: () => h(App) }) })
   .use(createPinia())
   .use(createAppRouter())
-  .use(VueQueryPlugin, {
-    queryClientConfig: { defaultOptions: { queries: { staleTime: 30_000 } } },
-  })
+  .use(VueQueryPlugin, { queryClient })
   .use(ui)
   .mount('#app')
