@@ -1,0 +1,30 @@
+[
+  {
+    "id": "research",
+    "name": "Research Agent",
+    "description": "Searches connected documents, RFCs, and web sources with verified citations.",
+    "status": "active",
+    "footnote": "128 sources · 642 queries"
+  },
+  {
+    "id": "triage",
+    "name": "Support Triage Agent",
+    "description": "Routes incoming tickets, drafts replies, and escalates complex issues cleanly.",
+    "status": "active",
+    "footnote": "Inbox & Tickets · 418 resolved"
+  },
+  {
+    "id": "writer",
+    "name": "Writer Agent",
+    "description": "Generates structured briefs, release notes, and documentation in Brewflock style.",
+    "status": "active",
+    "footnote": "42 templates · 289 drafts"
+  },
+  {
+    "id": "analyzer",
+    "name": "Analyzer Agent",
+    "description": "Synthesizes workspace metrics, audit logs, and token compliance reports.",
+    "status": "active",
+    "footnote": "Analytics · 133 reports"
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "sarah-jenkins": [
+    {
+      "id": "s1",
+      "author": "customer",
+      "text": "Hi, I need help updating my workspace billing plan.",
+      "minutesAgo": 4
+    },
+    {
+      "id": "s2",
+      "author": "ai",
+      "text": "I can help with that! Update your plan in Settings → Billing, or I can connect you with our team.",
+      "minutesAgo": 3
+    },
+    { "id": "s3", "author": "customer", "text": "I want to talk to a Human", "minutesAgo": 2 }
+  ],
+  "david-miller": [
+    {
+      "id": "d1",
+      "author": "customer",
+      "text": "Hello, there is a charge on my account I do not recognise.",
+      "minutesAgo": 11
+    },
+    {
+      "id": "d2",
+      "author": "ai",
+      "text": "I can look into that. Which invoice is it? You can find the number under Settings → Billing.",
+      "minutesAgo": 10
+    },
+    { "id": "d3", "author": "customer", "text": "Can you check invoice #4092?", "minutesAgo": 8 }
+  ],
+  "claire-brooks": [
+    {
+      "id": "c1",
+      "author": "customer",
+      "text": "My workspace setup is stuck on the last step.",
+      "minutesAgo": 20
+    },
+    {
+      "id": "c2",
+      "author": "agent",
+      "text": "Please refresh the page and choose Finish setup again. I cleared the pending step for you.",
+      "minutesAgo": 17
+    },
+    { "id": "c3", "author": "customer", "text": "Thanks, that solved my setup!", "minutesAgo": 14 }
+  ]
+}

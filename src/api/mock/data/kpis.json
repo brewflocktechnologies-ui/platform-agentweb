@@ -1,0 +1,20 @@
+[
+  {
+    "id": "active-agents",
+    "label": "Active AI Agents",
+    "value": null,
+    "note": "All systems operational"
+  },
+  {
+    "id": "response-time",
+    "label": "Avg Response Time",
+    "value": "1.2s",
+    "note": "18% faster than last week"
+  },
+  {
+    "id": "resolved",
+    "label": "Resolved Queries",
+    "value": "1,482",
+    "note": "96.8% citation accuracy"
+  }
+]
