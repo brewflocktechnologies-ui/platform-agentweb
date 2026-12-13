@@ -11,9 +11,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    IconLock: typeof import('./src/components/icons/IconLock.vue')['default']
-    IconMail: typeof import('./src/components/icons/IconMail.vue')['default']
-    IconUser: typeof import('./src/components/icons/IconUser.vue')['default']
     LoadError: typeof import('./src/components/LoadError.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

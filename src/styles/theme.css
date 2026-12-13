@@ -39,6 +39,10 @@
   --bf-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The design system's easing token, so its transitions move like the rest of the app. */
   --p-motion-easing-standard: var(--bf-ease);
+  /* The design system's three shadows. */
+  --p-elevation-raised: var(--bf-shadow-sm);
+  --p-elevation-overlay: var(--bf-shadow-md);
+  --p-elevation-modal: var(--bf-shadow-lg);
 
   --ui-primary: #b00020;
   --ui-error: #ba1a1a;
@@ -65,6 +69,9 @@
 }
 
 .dark {
+  --p-elevation-raised: var(--bf-shadow-sm);
+  --p-elevation-overlay: var(--bf-shadow-md);
+  --p-elevation-modal: var(--bf-shadow-lg);
   --bf-primary-container: #930019;
   --bf-on-primary-container: #ffdad9;
   --bf-secondary-container: #7d2c00;

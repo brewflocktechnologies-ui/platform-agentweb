@@ -11,6 +11,7 @@
 .bf-link-btn,
 [data-part~='link-action'],
 .bf-input input,
+input[data-part='auth-input'],
 .bf-tabs [data-slot='trigger'],
 [data-part='segmented'] [data-slot='trigger'],
 [data-part='side-nav-menu'] [data-slot='link'],
@@ -152,7 +153,8 @@
 .bf-input {
   width: 100%;
 }
-.bf-input input {
+.bf-input input,
+input[data-part='auth-input'] {
   height: 38px;
   padding-inline: 12px;
   border: 1px solid var(--ui-border-accented);
@@ -166,7 +168,8 @@
   padding-inline: 14px;
   font-size: 14px;
 }
-.bf-input input:focus-visible {
+.bf-input input:focus-visible,
+input[data-part='auth-input']:focus-visible {
   border-color: var(--ui-primary);
   outline: none;
   box-shadow: 0 0 0 3px var(--bf-primary-container);
@@ -473,4 +476,63 @@
 [data-part='form-dialog'] [data-slot='error'] {
   margin-top: 6px;
   font-size: 12px;
+}
+
+/* Sign-in: PSplitAuthLayout, PAuthStory and PAuthCard. */
+[data-part='blob-start'] {
+  background: var(--bf-primary-container);
+  opacity: 0.45;
+}
+[data-part='blob-end'] {
+  background: var(--bf-secondary-container);
+  opacity: 0.5;
+}
+[data-part='stat'] {
+  border-radius: 14px;
+}
+[data-part='story-media'] {
+  animation: float-mascot 5s ease-in-out infinite;
+}
+@keyframes float-mascot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+/* The fields and the main button are pills here. */
+[data-part='auth-card'] input[data-part='auth-input'] {
+  height: 42px;
+  padding: 0 16px 0 40px;
+  border-radius: 9999px;
+  background-color: var(--ui-bg-muted);
+  color: var(--ui-text);
+  font-size: 13.5px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+[data-part='auth-card'] input[data-part='auth-input']:focus-visible {
+  background-color: var(--ui-bg);
+}
+[data-part='auth-card'] [data-slot='leading'] {
+  padding-inline-start: 14px;
+  color: var(--ui-text-muted);
+  pointer-events: none;
+}
+[data-part='auth-card'] [data-part='primary-action'] {
+  border-radius: 9999px;
+}
+[data-part='auth-card'] label {
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: normal;
+  cursor: pointer;
+}
+[data-part='auth-card'] [data-part~='switch-action'] {
+  font-weight: 700;
 }
