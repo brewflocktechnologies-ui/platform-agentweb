@@ -19,6 +19,7 @@ const sort = defineModel<InboxSort>('sort', { required: true })
 
 <template>
   <div class="inbox-list">
+    <slot name="header" />
     <div class="list-head">
       <div class="list-top">
         <h2>{{ title }} ({{ count }})</h2>

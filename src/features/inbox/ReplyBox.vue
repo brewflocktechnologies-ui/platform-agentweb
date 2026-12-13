@@ -78,4 +78,12 @@ function onEnter(event: KeyboardEvent) {
   font-size: 12px;
   color: var(--ui-text-muted);
 }
+@media (max-width: 479px) {
+  .composer {
+    margin: 0 12px 12px;
+  }
+  .composer-hint {
+    visibility: hidden;
+  }
+}
 </style>

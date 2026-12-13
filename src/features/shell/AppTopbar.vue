@@ -87,4 +87,18 @@ const crumbs = computed(() => [{ label: 'Workspace' }, { label: route.meta.title
 .status-pill.offline .status-pill-dot {
   background: var(--ui-border-accented);
 }
+@media (max-width: 979px) {
+  .topbar {
+    padding: 0 12px;
+  }
+}
+/* Very narrow: only the page's own name, so the actions fit. */
+@media (max-width: 479px) {
+  .topbar-actions {
+    gap: 6px;
+  }
+  .topbar-start :deep(li:nth-child(-n + 2)) {
+    display: none;
+  }
+}
 </style>

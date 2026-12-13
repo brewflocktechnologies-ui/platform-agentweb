@@ -181,6 +181,14 @@
   border-radius: 12px;
 }
 
+/* The small-screen menu (PSlideover). */
+[data-slot='content']:has(> .bf-drawer) {
+  max-width: 264px;
+}
+.bf-drawer {
+  height: 100%;
+}
+
 /* Segmented tabs (PTabs). */
 .bf-tabs {
   width: auto;

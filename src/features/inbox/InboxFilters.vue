@@ -3,13 +3,16 @@ import { PButton } from '@brewflocktechnologies-ui/ui-kit'
 import type { InboxFilter } from '@/stores/ui'
 import { FILTER_GROUPS } from './inbox'
 
-defineProps<{ counts?: Record<InboxFilter, number> }>()
+withDefaults(defineProps<{ counts?: Record<InboxFilter, number>; heading?: boolean }>(), {
+  counts: undefined,
+  heading: true,
+})
 const selected = defineModel<InboxFilter>({ required: true })
 </script>
 
 <template>
   <div class="inbox-filters">
-    <h1>Inbox</h1>
+    <h1 v-if="heading">Inbox</h1>
     <div
       v-for="(group, index) in FILTER_GROUPS"
       :key="index"

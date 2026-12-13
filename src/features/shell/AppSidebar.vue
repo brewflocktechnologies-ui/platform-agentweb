@@ -12,6 +12,8 @@ import { useUiStore } from '@/stores/ui'
 const props = defineProps<{
   /** Icons only. */
   collapsed: boolean
+  /** Shown inside the small-screen drawer, where it closes instead of collapsing. */
+  drawer?: boolean
 }>()
 const emit = defineEmits<{ navigate: [] }>()
 
@@ -42,6 +44,17 @@ const items = computed(() =>
         <span class="logo-text">Brewflock</span>
       </div>
       <PButton
+        v-if="drawer"
+        class="bf-icon-btn"
+        color="neutral"
+        variant="ghost"
+        aria-label="Close menu"
+        @click="emit('navigate')"
+      >
+        ✕
+      </PButton>
+      <PButton
+        v-else
         class="bf-icon-btn sidebar-toggle"
         color="neutral"
         variant="ghost"
