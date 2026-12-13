@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@brewflocktechnologies-ui/ui-kit':
-        specifier: file:vendor\brewflocktechnologies-ui-ui-kit-0.1.0.tgz
-        version: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0.tgz(@nuxt/ui@4.13.2(709231efa8ed7aafb5259dc1abf83247))(tailwindcss@4.3.5)(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
+        specifier: file:vendor\brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz
+        version: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz(@nuxt/ui@4.13.2(709231efa8ed7aafb5259dc1abf83247))(tailwindcss@4.3.5)(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
       '@brewflocktechnologies-ui/ui-tokens':
         specifier: file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz
         version: file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz
@@ -158,8 +158,8 @@ packages:
       eslint: ^9.0.0
       vue-eslint-parser: ^10.0.0
 
-  '@brewflocktechnologies-ui/ui-kit@file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0.tgz':
-    resolution: {integrity: sha512-qPAIH49arz40gyOmwFO7AuGRZ2W/QdDsMh6+cIpC9TRfMegYb8lngvjZP+BQNX/AzSvDp2EWyO07GFJ133y9cw==, tarball: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0.tgz}
+  '@brewflocktechnologies-ui/ui-kit@file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz':
+    resolution: {integrity: sha512-1D3afhOAiAwGxOQEDkIZJG6xejZOOp6iFrg3J7jQNVEKlO7sh0+Koa86T1B+fTEkE+x+y/WYmnhhM3ReKWxTHw==, tarball: file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz}
     version: 0.1.0
     peerDependencies:
       '@nuxt/ui': ^4.13.0
@@ -3096,7 +3096,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@brewflocktechnologies-ui/ui-kit@file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0.tgz(@nuxt/ui@4.13.2(709231efa8ed7aafb5259dc1abf83247))(tailwindcss@4.3.5)(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))':
+  '@brewflocktechnologies-ui/ui-kit@file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-wrappers.tgz(@nuxt/ui@4.13.2(709231efa8ed7aafb5259dc1abf83247))(tailwindcss@4.3.5)(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))':
     dependencies:
       '@brewflocktechnologies-ui/ui-tokens': file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz
       '@nuxt/ui': 4.13.2(709231efa8ed7aafb5259dc1abf83247)
