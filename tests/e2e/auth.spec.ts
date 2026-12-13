@@ -58,7 +58,7 @@ test('stays signed in across a reload, and logs out', async ({ page }) => {
   await page.reload()
   await expect(page).toHaveURL('/agents')
 
-  await page.getByRole('button', { name: /account menu/ }).click()
+  await page.getByRole('button', { name: /account menu/i }).click()
   await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page).toHaveURL('/login')
   await page.goto('/agents')

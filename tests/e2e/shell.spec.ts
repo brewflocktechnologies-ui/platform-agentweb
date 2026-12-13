@@ -38,7 +38,7 @@ test('reads and clears notifications', async ({ page }) => {
   await expect(panel.getByText('No unread notifications.')).toBeVisible()
 
   await panel.getByRole('button', { name: 'Clear all' }).click()
-  await expect(panel.getByText('All caught up!')).toBeVisible()
+  await expect(panel.getByText('All caught up')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeFocused()
@@ -47,7 +47,7 @@ test('reads and clears notifications', async ({ page }) => {
 test('goes offline and back', async ({ page }) => {
   await page.getByRole('button', { name: /Your status: Online/ }).click()
   await expect(page.getByRole('button', { name: /Your status: Offline/ })).toBeVisible()
-  await page.getByRole('button', { name: /Offline.*account menu/ }).click()
+  await page.getByRole('button', { name: /Offline.*account menu/i }).click()
   await page.getByRole('button', { name: /Go online/ }).click()
   await expect(page.getByRole('button', { name: /Your status: Online/ })).toBeVisible()
 })

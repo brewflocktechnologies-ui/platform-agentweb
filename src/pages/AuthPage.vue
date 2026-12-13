@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { PThemeToggle } from '@brewflocktechnologies-ui/ui-kit'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import mascot from '@/assets/robot-mascot.png'
 import AuthCard from '@/features/auth/AuthCard.vue'
-import ThemeButton from '@/features/shell/ThemeButton.vue'
 
 type Mode = 'login' | 'signup'
 
@@ -59,7 +59,7 @@ const story = computed(() =>
         <span class="brand-dot" aria-hidden="true">✦</span>
         <span>Brewflock · AI</span>
       </div>
-      <ThemeButton />
+      <PThemeToggle />
     </header>
 
     <main id="main-content" class="auth-stage" :data-mode="mode">

@@ -9,10 +9,12 @@
 [data-part='primary-action'],
 [data-part='secondary-action'],
 .bf-link-btn,
+[data-part~='link-action'],
 .bf-input input,
 .bf-tabs [data-slot='trigger'],
-.bf-nav [data-slot='link'],
-.bf-breadcrumbs [data-slot='link'] {
+[data-part='segmented'] [data-slot='trigger'],
+[data-part='side-nav-menu'] [data-slot='link'],
+[data-part='crumbs'] [data-slot='link'] {
   line-height: normal;
 }
 
@@ -85,8 +87,9 @@
   width: 100%;
 }
 
-/* Square bordered icon button (topbar, sidebar, panels). */
-.bf-icon-btn {
+/* Square bordered icon button (top bar, sidebar, panels). */
+.bf-icon-btn,
+[data-part~='icon-action'] {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -101,17 +104,23 @@
   cursor: pointer;
 }
 .bf-icon-btn:hover,
-.bf-icon-btn:active {
+.bf-icon-btn:active,
+[data-part~='icon-action']:hover,
+[data-part~='icon-action']:active {
   background-color: var(--ui-bg-muted);
   color: var(--ui-text);
 }
-.bf-icon-btn-sm {
+[data-part~='close-action'] {
   width: 28px;
   height: 28px;
 }
+[data-part~='sidebar-toggle'] {
+  color: var(--ui-text);
+}
 
 /* Text-only action, for example "Configure" or "Mark all read". */
-.bf-link-btn {
+.bf-link-btn,
+[data-part~='link-action'] {
   padding: 0;
   background: none;
   color: var(--ui-primary);
@@ -120,15 +129,23 @@
   cursor: pointer;
 }
 .bf-link-btn:hover,
-.bf-link-btn:active {
+.bf-link-btn:active,
+[data-part~='link-action']:hover,
+[data-part~='link-action']:active {
   background: none;
   color: var(--ui-primary);
   text-decoration: underline;
 }
 .bf-link-btn-muted,
 .bf-link-btn-muted:hover,
-.bf-link-btn-muted:active {
+.bf-link-btn-muted:active,
+[data-part~='muted-action'],
+[data-part~='muted-action']:hover,
+[data-part~='muted-action']:active {
   color: var(--ui-text-muted);
+}
+[data-part='notification-panel'] [data-part~='link-action'] {
+  font-size: inherit;
 }
 
 /* Text fields. The class lands on the wrapper, so the rules reach the control inside. */
@@ -185,31 +202,65 @@
   font-weight: 700;
 }
 
-/* Floating panels (PPopover). The panel's content carries .bf-popover. */
-[data-slot='content']:has(> .bf-popover) {
+/* Floating panels. A panel is teleported, so it is found by what it holds. */
+[data-slot='content']:has(> .bf-popover),
+[data-slot='content']:has(> [data-part='account-menu']),
+[data-slot='content']:has(> [data-part='notification-panel']) {
   border: 1px solid var(--ui-border);
   border-radius: 16px;
   background: var(--ui-bg);
   box-shadow: var(--bf-shadow-lg);
   --tw-ring-shadow: 0 0 #0000;
 }
-[data-slot='content']:has(> .profile-menu) {
+[data-slot='content']:has(> [data-part='account-menu']) {
   border-radius: 12px;
 }
 
-/* The small-screen menu (PSlideover). */
-[data-slot='content']:has(> .bf-drawer) {
-  max-width: 264px;
+/* Account menu (PAccountMenu). */
+[data-part='menu-item'] {
+  border-radius: 8px;
+  cursor: pointer;
 }
-.bf-drawer {
-  height: 100%;
+[data-part='menu-item']:hover {
+  background: var(--ui-bg-muted);
+}
+[data-part='account-trigger'] {
+  cursor: pointer;
 }
 
-/* Segmented tabs (PTabs). */
-.bf-tabs {
+/* Your status, in the top bar and on the avatar. */
+[data-part='presence-toggle'],
+[data-part='presence-toggle']:hover,
+[data-part='presence-toggle']:active {
+  background: var(--bf-primary-container);
+  color: var(--bf-on-primary-container);
+  cursor: pointer;
+}
+[data-part='presence-toggle'][data-status='offline'] {
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-muted);
+}
+[data-part='presence-toggle'][data-status='online'] [role='img'],
+[data-part='account-status'][data-status='online'] {
+  background: var(--bf-online);
+}
+[data-part='presence-toggle'][data-status='offline'] [role='img'],
+[data-part='account-status'][data-status='offline'] {
+  background: var(--ui-border-accented);
+}
+
+/* Notifications (PNotificationCenter). */
+[data-part='notification'][data-unread] {
+  border-color: var(--bf-primary-container);
+}
+
+/* Segmented tabs (PTabs, and inside PNotificationCenter). */
+.bf-tabs,
+[data-part='segmented'] {
   width: auto;
 }
-.bf-tabs [data-slot='list'] {
+.bf-tabs [data-slot='list'],
+[data-part='segmented'] [data-slot='list'] {
   display: inline-flex;
   align-self: flex-start;
   width: auto;
@@ -218,10 +269,12 @@
   border-radius: 8px;
   background: var(--ui-bg-elevated);
 }
-.bf-tabs [data-slot='indicator'] {
+.bf-tabs [data-slot='indicator'],
+[data-part='segmented'] [data-slot='indicator'] {
   display: none;
 }
-.bf-tabs [data-slot='trigger'] {
+.bf-tabs [data-slot='trigger'],
+[data-part='segmented'] [data-slot='trigger'] {
   flex: 0 0 auto;
   padding: 6px 14px;
   border-radius: 6px;
@@ -230,25 +283,29 @@
   font-weight: 600;
   cursor: pointer;
 }
-.bf-tabs [data-slot='trigger'][data-state='active'] {
+.bf-tabs [data-slot='trigger'][data-state='active'],
+[data-part='segmented'] [data-slot='trigger'][data-state='active'] {
   background: var(--ui-bg);
   color: var(--ui-text);
   box-shadow: var(--bf-shadow-sm);
 }
 
-/* Sidebar navigation (PNavigationMenu). */
-.bf-nav {
+/* Sidebar (PSideNav). */
+[data-part='brand'][data-variant='lockup'] [data-part='brand-mark'] {
+  border-radius: 10px;
+}
+[data-part='side-nav-menu'] {
   flex: 1;
   align-items: flex-start;
   width: 100%;
 }
-.bf-nav [data-slot='list'] {
+[data-part='side-nav-menu'] [data-slot='list'] {
   display: flex;
   flex-direction: column;
   gap: 4px;
   width: 100%;
 }
-.bf-nav [data-slot='link'] {
+[data-part='side-nav-menu'] [data-slot='link'] {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -262,34 +319,34 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.bf-nav [data-slot='link']::before {
+[data-part='side-nav-menu'] [data-slot='link']::before {
   display: none;
 }
-.bf-nav [data-slot='link']:hover {
+[data-part='side-nav-menu'] [data-slot='link']:hover {
   background: var(--ui-bg-muted);
   color: var(--ui-text);
 }
-.bf-nav [data-slot='link'][data-active] {
+[data-part='side-nav-menu'] [data-slot='link'][data-active] {
   background: var(--bf-primary-container);
   color: var(--bf-on-primary-container);
   font-weight: 600;
 }
-.sidebar.is-collapsed .bf-nav [data-slot='link'] {
+[data-part='side-nav'][data-collapsed] [data-part='side-nav-menu'] [data-slot='link'] {
   justify-content: center;
   padding: 0;
 }
 
-/* Topbar breadcrumb (PBreadcrumb). */
-.bf-breadcrumbs [data-slot='list'] {
+/* Top bar breadcrumb (PTopBar). */
+[data-part='crumbs'] [data-slot='list'] {
   gap: 8px;
 }
-.bf-breadcrumbs [data-slot='link'],
-.bf-breadcrumbs [data-slot='separator'] {
+[data-part='crumbs'] [data-slot='link'],
+[data-part='crumbs'] [data-slot='separator'] {
   color: var(--ui-text-muted);
   font-size: 14px;
   font-weight: 400;
 }
-.bf-breadcrumbs [data-slot='item']:last-child [data-slot='link'] {
+[data-part='crumbs'] [data-slot='item']:last-child [data-slot='link'] {
   color: var(--ui-text);
   font-weight: 600;
 }

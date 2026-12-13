@@ -49,7 +49,7 @@ for (const theme of ['light', 'dark']) {
       await scan(page, 'notifications')
       await page.keyboard.press('Escape')
 
-      await page.getByRole('button', { name: /account menu/ }).click()
+      await page.getByRole('button', { name: /account menu/i }).click()
       await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
       await scan(page, 'account menu')
       await page.keyboard.press('Escape')

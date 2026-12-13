@@ -26,7 +26,7 @@
     ]
   },
   "dependencies": {
-    "@brewflocktechnologies-ui/ui-kit": "file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-screens2.tgz",
+    "@brewflocktechnologies-ui/ui-kit": "file:vendor/brewflocktechnologies-ui-ui-kit-0.1.0-screens5.tgz",
     "@brewflocktechnologies-ui/ui-tokens": "file:vendor/brewflocktechnologies-ui-ui-tokens-0.1.0.tgz",
     "@iconify-json/lucide": "^1.2.166",
     "@nuxt/ui": "^4.13.2",
