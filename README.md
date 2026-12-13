@@ -17,6 +17,8 @@ pnpm install
 pnpm dev
 ```
 
+`pnpm install` needs a GitHub token on your machine: see [The design system packages](#the-design-system-packages).
+
 ## Check it
 
 ```bash
@@ -57,17 +59,19 @@ If a screen needs a new piece of interface, add it to the library first and use 
 
 ## The design system packages
 
-The packages are installed from tarballs in `vendor/`, so no registry token is needed. The `ui-kit` tarball
-is built from the library's `feat/app-wrappers` branch, which adds the components this app needed. The screen
-components are new and marked alpha, so their props may still change.
+`ui-kit`, `ui-tokens` and `eslint-plugin-ds` are installed from GitHub Packages, which needs a token even to
+read. Once per machine, create a classic GitHub token with only the `read:packages` scope and add this line to
+`~/.npmrc` in your home folder:
 
-To move to the published packages once that branch is released:
+```
+//npm.pkg.github.com/:_authToken=YOUR_TOKEN
+```
 
-1. Add a GitHub token with `read:packages` to your own `~/.npmrc`, never to this repository:
-   `//npm.pkg.github.com/:_authToken=YOUR_TOKEN`
-2. In `package.json`, replace the three `file:vendor/...` entries with version numbers, and remove
-   `pnpm.overrides`.
-3. Run `pnpm install`, then all the checks above, and delete `vendor/`.
+Never put a token in this repository. The `.npmrc` here only says which registry to use. A build server needs
+its own token too.
+
+The screen components are new and marked alpha, so their props may still change. To pick up a new release,
+change the version numbers in `package.json`, run `pnpm install`, then all the checks above.
 
 The lint rules from `eslint-plugin-ds` keep app code on the design system: no `ui` prop, no raw palette
 classes or hard-coded colours, and no direct `@nuxt/ui` imports outside `main.ts`.
