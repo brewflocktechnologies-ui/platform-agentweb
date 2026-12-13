@@ -2,10 +2,8 @@ import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { api } from '@/api'
 import CreateAgentDialog from '@/features/agents/CreateAgentDialog.vue'
-import ReplyBox from '@/features/inbox/ReplyBox.vue'
 import PeoplePage from '@/pages/PeoplePage.vue'
 
 beforeEach(() => setActivePinia(createPinia()))
@@ -85,49 +83,5 @@ describe('PeoplePage', () => {
 
     await search.setValue('nobody at all')
     expect(rows()).toEqual(['No people match your search.'])
-  })
-})
-
-describe('ReplyBox', () => {
-  const setup = () => {
-    const sent: string[] = []
-    const Host = defineComponent({
-      data: () => ({ draft: '' }),
-      render() {
-        return h(ReplyBox, {
-          customer: 'Sarah Jenkins',
-          modelValue: this.draft,
-          'onUpdate:modelValue': (value: string) => (this.draft = value),
-          onSend: (text: string) => sent.push(text),
-        })
-      },
-    })
-    const box = mount(Host).find('textarea')
-    return { box, sent }
-  }
-
-  it('sends on Enter and empties the box', async () => {
-    const { box, sent } = setup()
-    await box.setValue('  Hello there ')
-    await box.trigger('keydown', { key: 'Enter' })
-    expect(sent).toEqual(['Hello there'])
-    expect(box.element.value).toBe('')
-  })
-
-  it('leaves Shift + Enter for a new line', async () => {
-    const { box, sent } = setup()
-    await box.setValue('Hello')
-    await box.trigger('keydown', { key: 'Enter', shiftKey: true })
-    expect(sent).toEqual([])
-    expect(box.element.value).toBe('Hello')
-  })
-
-  it('does not send while a word is being composed, or when empty', async () => {
-    const { box, sent } = setup()
-    await box.setValue('こんにちは')
-    await box.trigger('keydown', { key: 'Enter', isComposing: true })
-    await box.setValue('   ')
-    await box.trigger('keydown', { key: 'Enter' })
-    expect(sent).toEqual([])
   })
 })

@@ -18,7 +18,7 @@ test('opens a conversation', async ({ page }) => {
 
 test('sends a reply with Enter, with Shift+Enter for a new line', async ({ page }) => {
   const box = page.getByRole('textbox', { name: 'Reply to Sarah Jenkins' })
-  const messages = page.locator('.bf-message')
+  const messages = page.locator('[data-part="message"]')
   await expect(messages).toHaveCount(3)
 
   await box.press('Enter')
@@ -37,7 +37,9 @@ test('sends a reply with Enter, with Shift+Enter for a new line', async ({ page 
 
 test('takes over a chat', async ({ page }) => {
   await page.getByRole('button', { name: 'Take over chat' }).click()
-  await expect(page.locator('.handoff')).toContainText('took over this conversation')
+  await expect(page.locator('[data-part="handoff-notice"]')).toContainText(
+    'took over this conversation',
+  )
   await expect(page.getByText('Web chat · Assigned to Alex Morgan')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Take over chat' })).toBeHidden()
   await expect(page.getByRole('button', { name: /Your inbox/ })).toContainText('2')
