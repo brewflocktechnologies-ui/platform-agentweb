@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     LoadError: typeof import('./src/components/LoadError.vue')['default']
+    PagerBar: typeof import('./src/components/PagerBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

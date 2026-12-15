@@ -3,6 +3,7 @@ import { PSideNav, type SideNavItem } from '@brewflocktechnologies-ui/ui-kit'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ProfileMenu from '@/features/profile/ProfileMenu.vue'
+import { useSessionStore } from '@/stores/session'
 import { useUiStore } from '@/stores/ui'
 
 defineProps<{
@@ -15,15 +16,18 @@ const emit = defineEmits<{ navigate: [] }>()
 
 const route = useRoute()
 const ui = useUiStore()
+const session = useSessionStore()
 
 const PAGES: SideNavItem[] = [
   { label: 'AI Agents', to: '/agents', glyph: 'chat' },
   { label: 'Human Agents', to: '/people', glyph: 'people' },
   { label: 'Inbox', to: '/inbox', glyph: 'mail' },
 ]
+// Tenants are for platform administrators
+const ADMIN_PAGES: SideNavItem[] = [{ label: 'Tenants', to: '/tenants', glyph: 'people' }]
 
 const items = computed(() =>
-  PAGES.map((page) => ({
+  [...PAGES, ...(session.platformAdmin ? ADMIN_PAGES : [])].map((page) => ({
     ...page,
     active: route.path === page.to || route.path.startsWith(`${page.to}/`),
   })),

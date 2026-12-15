@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { PAuthCard, usePlatformToast } from '@brewflocktechnologies-ui/ui-kit'
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { ApiError } from '@/api'
+import { bffConfigured } from '@/api/bff'
+import { safeNext } from './next'
 import { useSessionStore } from '@/stores/session'
 
 const props = defineProps<{ mode: 'login' | 'signup' }>()
 
 const session = useSessionStore()
 const router = useRouter()
+const route = useRoute()
 const { notify } = usePlatformToast()
 
-// Demo values while developing. A production build starts empty, and no password is ever prefilled.
-const fullName = ref(import.meta.env.DEV ? 'Alex Morgan' : '')
-const email = ref(import.meta.env.DEV ? 'alex@brewflock.ai' : '')
+// Demo values on the mock while developing. With the BFF and in a production build it starts empty, and no
+// password is ever prefilled.
+const demo = import.meta.env.DEV && !bffConfigured
+const fullName = ref(demo ? 'Alex Morgan' : '')
+const email = ref(demo ? 'alex@brewflock.ai' : '')
 const password = ref('')
 const remember = ref(true)
 const busy = ref(false)
@@ -28,27 +34,49 @@ const copy = computed(() =>
         switchLabel: 'Log In',
         switchTo: '/login',
       }
-    : {
-        title: 'Welcome Back',
-        lead: 'Sign in to continue your AI workflow',
-        submit: 'Log In →',
-        divider: 'Or log in with',
-        question: "Don't have an account?",
-        switchLabel: 'Sign Up',
-        switchTo: '/signup',
-      },
+    : bffConfigured
+      ? {
+          title: 'Welcome Back',
+          lead: 'Sign in to continue your AI workflow',
+          submit: 'Log In →',
+          divider: 'Or log in with',
+          question: 'Accounts are created by your administrator.',
+          switchLabel: 'Log In',
+          switchTo: '/login',
+        }
+      : {
+          title: 'Welcome Back',
+          lead: 'Sign in to continue your AI workflow',
+          submit: 'Log In →',
+          divider: 'Or log in with',
+          question: "Don't have an account?",
+          switchLabel: 'Sign Up',
+          switchTo: '/signup',
+        },
 )
 
 const PROVIDERS = ['Google', 'GitHub', 'SSO']
+
+/** The buttons for other ways in: on the mock they log in; with the BFF only the password form does. */
+function provider() {
+  if (!bffConfigured) return void enter()
+  notify({ title: 'Coming soon', description: 'Only e-mail and password sign-in is available.' })
+}
 
 async function enter() {
   if (busy.value) return
   busy.value = true
   try {
-    await session.signIn()
-    await router.push('/agents')
-  } catch {
-    notify({ title: 'Sign-in failed', description: 'Please try again.' })
+    await session.signIn(
+      bffConfigured ? { username: email.value, password: password.value } : undefined,
+    )
+    await router.push(safeNext(route.query.next))
+  } catch (error) {
+    // The BFF's detail ("Wrong e-mail or password") is written to be shown
+    notify({
+      title: 'Sign-in failed',
+      description: error instanceof ApiError ? error.message : 'Please try again.',
+    })
   } finally {
     busy.value = false
   }
@@ -79,7 +107,7 @@ function forgotPassword() {
     :password-autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
     :busy="busy"
     @submit="enter"
-    @provider="enter"
+    @provider="provider"
     @forgot="forgotPassword"
   />
 </template>

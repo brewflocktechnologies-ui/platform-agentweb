@@ -61,6 +61,17 @@ for (const theme of ['light', 'dark']) {
       await page.getByRole('link', { name: 'Inbox' }).click()
       await expect(page.locator('[data-part="message"]')).toHaveCount(3)
       await scan(page, 'inbox')
+
+      await page.getByRole('link', { name: 'Tenants' }).click()
+      await expect(page.getByRole('table')).toBeVisible()
+      await scan(page, 'tenants')
+      await page.getByRole('button', { name: '+ New tenant' }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await scan(page, 'new tenant dialog')
+      await page.keyboard.press('Escape')
+      await page.getByRole('link', { name: 'Acme Support' }).click()
+      await expect(page.getByRole('table', { name: 'Members' })).toBeVisible()
+      await scan(page, 'tenant detail')
     })
   })
 }

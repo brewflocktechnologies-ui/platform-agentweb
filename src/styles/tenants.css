@@ -1,0 +1,51 @@
+/* The tenant registry screens. Layout only: colours come from the theme tokens. */
+.tenant-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.tenant-filters > :first-child {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+.tenant-filters > :last-child {
+  flex: 0 0 12rem;
+}
+
+.screen-page .table-loading {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cell-detail {
+  color: var(--ui-text-muted);
+  font-size: 0.85em;
+}
+
+.pager-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  color: var(--ui-text-muted);
+}
+.pager-bar p {
+  margin-right: auto;
+}
+
+.owner-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.owner-hits {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  list-style: none;
+}

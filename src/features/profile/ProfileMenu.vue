@@ -31,7 +31,7 @@ async function choose(id: string) {
   } else if (id === 'settings') {
     notify({ title: 'Coming soon', description: 'User settings are not part of this version.' })
   } else {
-    session.signOut()
+    await session.signOut()
     await router.push('/login')
   }
 }
