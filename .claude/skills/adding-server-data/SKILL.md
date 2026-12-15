@@ -34,15 +34,15 @@ src/features, pages   use the hooks; never import api
 - Server data lives in TanStack Query only. Never copy it into Pinia or a `ref` that outlives the component.
 - Pinia holds the session (`stores/session.ts`) and how the screen is arranged (`stores/ui.ts`). Persist through `stores/storage.ts`, which never throws.
 - Signing out calls `queryClient.clear()`. Any future tenant or workspace switch must do the same, and the tenant id then goes into **every** query key, so one tenant's cached data can never be shown for another.
-- Nothing secret in `localStorage`: no token, no password.
+- Nothing secret in `localStorage`: no token, no password. In real mode the browser holds no token at all.
 
 ## Connecting the real backend (not built; do not improvise)
 
 The seam is ready: a second implementation of `Api`, exported from `src/api/index.ts`. The screens do not change. Before writing it, these are decisions for the user, not for an agent:
 
 - **Contract.** The core API's contract is `docs/openapi.yaml` in the `platform-core` repository. Do not invent endpoints, fields or error shapes: every call must exist there. Read it at the time, it changes. As of 2026-12-15 it has the signed-in user (`/api/v1/me`, `/me/tenants`, `/me/workspaces`) and workspace-scoped chat (`/api/v1/chat/workspaces/{workspaceId}/conversations`, `.../messages`, `.../inboxes`, queue and assignments), with lists shaped `{"items":[...]}`. It has nothing for this app's AI agents or KPIs. The mock's types were drawn from the prototype, not the contract, so `Api` types change to follow the contract, not the other way round.
-- **Authentication.** This repository's rule (`CLAUDE.md`, Security) is a backend-for-frontend with Keycloak and HttpOnly cookies, and no token in the browser. The core API as it stands validates Keycloak bearer access tokens. These two do not meet without a BFF or a decision to change the rule. Raise it; do not build a token-in-the-browser flow, and never store a token in `localStorage` or Pinia.
-- **Tenant.** The core API selects the tenant with the `X-Tenant-ID` header (a UUID) on tenant-scoped calls and checks membership on every call. The header is a selection, not a permission. It is set in one place (the real `Api` implementation), never per component.
+- **Authentication.** Through the BFF (`src/api/bff.ts`, `VITE_BFF_BASE=/bff`, same origin). `POST /bff/login` with e-mail and password; the BFF keeps the tokens and sets an HttpOnly session cookie the app never reads. `GET /bff/session` restores the session on reload. Every write (and login/logout) sends the `XSRF-TOKEN` cookie value as `X-XSRF-TOKEN`. Data calls go to `/bff/api/**`, a transparent proxy of platform-core's `/api/**`; `src/api/http.ts` sends no `Authorization` header. A 401 (`SESSION_EXPIRED`) clears the session and query cache and shows the sign-in page.
+- **Tenant.** The core API selects the tenant with the `X-Tenant-ID` header (a UUID) on tenant-scoped calls and checks membership on every call. The header is a selection, not a permission. It is set in one place (the real `Api` implementation, `src/api/http.ts`; the BFF passes `X-Tenant-ID` through), never per component.
 - **Addresses.** Locally the API is behind the gateway at `http://api.platform.localhost`. The base URL comes from the environment (`import.meta.env.VITE_*`, with a committed `.env.example`), never a literal in code. Anything in a `VITE_*` variable ships to every browser, so it is never a secret.
 - **Realtime and streaming:** the rules are in `CLAUDE.md`. Not built.
 

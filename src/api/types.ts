@@ -73,6 +73,79 @@ export interface Notification {
   unread: boolean
 }
 
+export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED' | 'DELETED'
+
+export interface Tenant {
+  id: string
+  tenantKey: string
+  name: string
+  status: TenantStatus
+  createdAt: number
+  updatedAt: number
+}
+
+/** A row of the tenant registry. */
+export interface TenantSummary {
+  id: string
+  tenantKey: string
+  name: string
+  status: TenantStatus
+  createdAt: number
+  activeMembers: number
+  /** The code of the current plan, or null. */
+  plan: string | null
+}
+
+export interface NewTenant {
+  tenantKey: string
+  name: string
+  ownerUserId: string
+}
+
+export interface TenantMember {
+  id: string
+  userId: string
+  displayName: string | null
+  email: string | null
+  role: 'OWNER' | 'ADMIN' | 'MEMBER'
+  status: 'INVITED' | 'ACTIVE' | 'REVOKED'
+  createdAt: number
+}
+
+export interface AuditEntry {
+  id: string
+  actorUserId: string | null
+  /** A code such as tenant.suspended. */
+  action: string
+  resourceType: string
+  resourceId: string | null
+  createdAt: number
+}
+
+/** A user a tenant owner can be chosen from. */
+export interface UserHit {
+  id: string
+  displayName: string | null
+  email: string | null
+}
+
+export interface Page<T> {
+  items: T[]
+  page: number
+  size: number
+  total: number
+}
+
+export interface PageRequest {
+  page: number
+  size: number
+}
+
+export interface TenantQuery extends PageRequest {
+  q?: string
+  status?: TenantStatus
+}
+
 /** Everything the screens ask a server for. The mock implements it from JSON files. */
 export interface Api {
   getCurrentUser(): Promise<User>
@@ -87,4 +160,16 @@ export interface Api {
   listNotifications(): Promise<Notification[]>
   markAllNotificationsRead(): Promise<void>
   clearNotifications(): Promise<void>
+  /** The tenant registry; for platform administrators. */
+  listTenants(query: TenantQuery): Promise<Page<TenantSummary>>
+  getTenant(id: string): Promise<Tenant>
+  /** The same key with the same request creates the tenant once. */
+  createTenant(input: NewTenant, idempotencyKey: string): Promise<Tenant>
+  renameTenant(id: string, name: string): Promise<Tenant>
+  suspendTenant(id: string): Promise<Tenant>
+  activateTenant(id: string): Promise<Tenant>
+  listTenantMembers(id: string, request: PageRequest): Promise<Page<TenantMember>>
+  listTenantAudit(id: string, request: PageRequest): Promise<Page<AuditEntry>>
+  /** Active users whose e-mail starts with the text (two characters or more). */
+  searchUsers(query: string): Promise<UserHit[]>
 }

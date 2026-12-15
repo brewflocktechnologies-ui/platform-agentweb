@@ -3,6 +3,7 @@ import agentsJson from './data/agents.json'
 import conversationsJson from './data/conversations.json'
 import kpisJson from './data/kpis.json'
 import messagesJson from './data/messages.json'
+import { createMockTenants } from './tenants'
 import notificationsJson from './data/notifications.json'
 import peopleJson from './data/people.json'
 import userJson from './data/user.json'
@@ -54,7 +55,10 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
     return found
   }
 
+  const tenants = createMockTenants({ startedAt, now, reply, nextId })
+
   return {
+    ...tenants,
     getCurrentUser: () => reply(user),
     listAgents: () => reply(agents),
     createAgent: async ({ name, description }) => {

@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { onSessionExpired } from './api'
+import { bffConfigured } from './api/bff'
 import WorkspaceLayout from './layouts/WorkspaceLayout.vue'
 import { useSessionStore } from './stores/session'
 
@@ -8,6 +10,8 @@ declare module 'vue-router' {
     view?: 'auth' | 'workspace' | 'error'
     title?: string
     requiresAuth?: boolean
+    /** Only for platform administrators; the server enforces it too. */
+    requiresPlatformAdmin?: boolean
     mode?: 'login' | 'signup'
   }
 }
@@ -45,6 +49,16 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
             meta: { title: 'Human Agents' },
           },
           {
+            path: 'tenants',
+            component: () => import('./pages/TenantsPage.vue'),
+            meta: { title: 'Tenants', requiresPlatformAdmin: true },
+          },
+          {
+            path: 'tenants/:id',
+            component: () => import('./pages/TenantDetailPage.vue'),
+            meta: { title: 'Tenant', requiresPlatformAdmin: true },
+          },
+          {
             path: 'inbox/:id?',
             component: () => import('./pages/InboxPage.vue'),
             meta: { title: 'Inbox' },
@@ -59,12 +73,30 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
     ],
   })
 
-  router.beforeEach((to) => {
+  router.beforeEach(async (to) => {
     const session = useSessionStore()
-    if (to.meta.requiresAuth && !session.signedIn) return '/login'
+    // With the BFF there is no sign-up (accounts are not made by this app), and a reload asks it who is signed in
+    if (bffConfigured) {
+      if (to.path === '/signup') return '/login'
+      await session.restore()
+    }
+    if (to.meta.requiresAuth && !session.signedIn) {
+      return bffConfigured ? { path: '/login', query: { next: to.fullPath } } : '/login'
+    }
     if (to.meta.view === 'auth' && session.signedIn) return '/agents'
+    if (to.meta.requiresPlatformAdmin && !session.platformAdmin) return '/agents'
     return true
   })
+
+  // The BFF says the session ended: forget the person and show the sign-in page
+  if (bffConfigured) {
+    onSessionExpired(() => {
+      useSessionStore().expire()
+      const here = router.currentRoute.value
+      if (here.meta.requiresAuth)
+        void router.replace({ path: '/login', query: { next: here.fullPath } })
+    })
+  }
 
   return router
 }

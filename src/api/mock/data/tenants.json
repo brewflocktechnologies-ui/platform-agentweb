@@ -1,0 +1,64 @@
+{
+  "tenants": [
+    {
+      "id": "t-acme",
+      "tenantKey": "acme-support",
+      "name": "Acme Support",
+      "status": "ACTIVE",
+      "minutesAgo": 43200,
+      "plan": "PROFESSIONAL",
+      "owner": "u-olive"
+    },
+    {
+      "id": "t-globex",
+      "tenantKey": "globex",
+      "name": "Globex Corporation",
+      "status": "ACTIVE",
+      "minutesAgo": 28800,
+      "plan": "ENTERPRISE",
+      "owner": "u-sam"
+    },
+    {
+      "id": "t-initech",
+      "tenantKey": "initech",
+      "name": "Initech",
+      "status": "SUSPENDED",
+      "minutesAgo": 21600,
+      "plan": "STARTER",
+      "owner": "u-priya"
+    },
+    {
+      "id": "t-umbrella",
+      "tenantKey": "umbrella-health",
+      "name": "Umbrella Health",
+      "status": "ACTIVE",
+      "minutesAgo": 14400,
+      "plan": "PROFESSIONAL",
+      "owner": "u-olive"
+    },
+    {
+      "id": "t-hooli",
+      "tenantKey": "hooli",
+      "name": "Hooli",
+      "status": "ACTIVE",
+      "minutesAgo": 7200,
+      "plan": null,
+      "owner": "u-sam"
+    },
+    {
+      "id": "t-stark",
+      "tenantKey": "stark-industries",
+      "name": "Stark Industries",
+      "status": "ACTIVE",
+      "minutesAgo": 1440,
+      "plan": "ENTERPRISE",
+      "owner": "u-priya"
+    }
+  ],
+  "users": [
+    { "id": "u-olive", "displayName": "Olive Owner", "email": "olive@example.test" },
+    { "id": "u-sam", "displayName": "Sam Support", "email": "sam@example.test" },
+    { "id": "u-priya", "displayName": "Priya Patel", "email": "priya@example.test" },
+    { "id": "u-omar", "displayName": "Omar Aziz", "email": "omar@example.test" }
+  ]
+}

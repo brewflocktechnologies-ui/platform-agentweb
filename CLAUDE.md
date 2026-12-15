@@ -3,8 +3,10 @@
 The agent-facing web app of a multi-tenant customer support platform: a standalone Vue 3 single-page app.
 `README.md` covers running it.
 
-**There is no backend yet.** Data comes from JSON files, sign-in accepts anything, and nothing here is a
-security boundary. Say so wherever it matters; never present mocked behaviour as real.
+**Only the tenant registry has a backend.** With `VITE_BFF_BASE` set (`.env.example`), sign-in goes through the
+backend-for-frontend (BFF) and the signed-in user and the tenant registry come from platform-core through it;
+everything else is still JSON files. Without it, all data is mock and sign-in accepts anything. Nothing mocked is a security boundary. Say so wherever it matters; never present
+mocked behaviour as real.
 
 ## Boundaries
 
@@ -88,8 +90,13 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
   `~/.npmrc`, never in this repository. Both GitHub repositories are public.
 - Never store a password, and never prefill one.
 - Show customer text as text. No `v-html` without sanitising.
-- Real sign-in is planned through a Spring Boot backend-for-frontend with Keycloak and HttpOnly cookies. Do
-  not build a token-in-the-browser flow in its place.
+- Sign-in goes through the BFF (`/bff`, same origin as the app; contract in `src/api/bff.ts`). The person only
+  ever sees this app's own form, never Keycloak. The browser holds **no token at all**: the BFF keeps them and
+  sets an HttpOnly session cookie that the app never reads. Nothing about the person goes to `localStorage`,
+  `sessionStorage` or Pinia in real mode; a reload asks `GET /bff/session`. Writes (login and logout too) send the
+  `XSRF-TOKEN` cookie's value in `X-XSRF-TOKEN` (double-submit CSRF). Data calls go to `/bff/api/**`, which the BFF
+  proxies to platform-core. A 401 from it means the session ended: the app clears its state and query cache and
+  shows the sign-in page. Do not add token handling anywhere.
 
 ## Tests
 

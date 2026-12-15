@@ -5,8 +5,13 @@ prototype in `DESIGNS/Dashboard(N)`, with components from the `@brewflocktechnol
 
 Vue 3 · TypeScript · Pinia · TanStack Query · Vue Router · Nuxt UI (without Nuxt) · Tailwind 4 · Vite
 
-**There is no backend yet.** All data comes from JSON files, and sign-in accepts anything. It is a stand-in,
-not a security boundary.
+**Only the tenant registry has a backend.** By default all data comes from JSON files and sign-in accepts anyone: a
+stand-in, not a security boundary. To use platform-core, copy `.env.example` to `.env` and set `VITE_BFF_BASE=/bff`.
+Sign-in then goes through the backend-for-frontend (BFF, repository `platform-bff`): the app shows its own form,
+the browser holds no token, and the BFF sets an HttpOnly session cookie. The BFF must be on the app's origin: the
+gateway routes `/bff` there, and `pnpm dev` proxies `/bff` to `BFF_DEV_TARGET` (default `http://localhost:8082`).
+Open the app at `http://agentweb.platform.localhost` (run `pnpm dev --host 0.0.0.0`, which the gateway needs). The
+platform-admin role shows the Tenants menu.
 
 ## Run it
 
