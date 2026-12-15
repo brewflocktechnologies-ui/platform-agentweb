@@ -10,15 +10,28 @@ export const inboxName = (inboxes: ChatInbox[], id: string) =>
   inboxes.find((i) => i.id === id)?.name ?? 'Unknown inbox'
 
 /**
- * What a customer's page would carry to show the widget. An example only: the widget itself is not built yet, so
- * the two origins are placeholders to be replaced when it is.
+ * Where the chat widget and the platform API are served for customers' pages, from `VITE_WIDGET_ORIGIN` and
+ * `VITE_API_ORIGIN` (see .env.example). Not set: the local stack's hosts in development, else a placeholder the
+ * person replaces in the snippet.
  */
-export const embedSnippet = (publicKey: string) =>
-  `<!-- Example only: the chat widget is not available yet, so this script does not load. -->
-<script
-  src="https://WIDGET-ORIGIN/widget.js"
+const originFrom = (value: string | undefined, local: string, placeholder: string) =>
+  (value ?? '').trim().replace(/\/+$/, '') || (import.meta.env.DEV ? local : placeholder)
+export const widgetOrigin = () =>
+  originFrom(
+    import.meta.env.VITE_WIDGET_ORIGIN,
+    'http://widget.platform.localhost',
+    'https://WIDGET-ORIGIN',
+  )
+export const apiOrigin = () =>
+  originFrom(import.meta.env.VITE_API_ORIGIN, 'http://api.platform.localhost', 'https://API-ORIGIN')
+
+/** What a customer's page carries to show the widget: one script tag. The site must allow that page's origin. */
+export const embedSnippet = (publicKey: string, widget = widgetOrigin(), api = apiOrigin()) =>
+  `<script
+  src="${widget}/embed/v1/loader.js"
+  data-system="default"
   data-widget-key="${publicKey}"
-  data-api-origin="https://API-ORIGIN"
+  data-api="${api}"
   async
 ></script>`
 

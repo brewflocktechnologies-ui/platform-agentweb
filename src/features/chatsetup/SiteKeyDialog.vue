@@ -37,10 +37,11 @@ async function copy(text: string, what: string) {
       />
     </p>
     <p class="site-note">
-      Example snippet only. The chat widget is not built yet, so this script does not exist; the two
-      origins are placeholders.
+      Put this tag on the pages that may show the chat. Each page's origin must be one of the site's
+      allowed origins. The widget and API addresses come from this app's settings (see
+      .env.example).
     </p>
-    <pre class="site-snippet" tabindex="0" aria-label="Example embed snippet">{{ snippet }}</pre>
+    <pre class="site-snippet" tabindex="0" aria-label="Embed snippet">{{ snippet }}</pre>
     <PButton
       color="neutral"
       variant="outline"
