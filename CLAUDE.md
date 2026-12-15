@@ -97,3 +97,25 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
 - User journeys: Playwright in `tests/e2e`, against the production build, with no live accounts or AI
   providers. A new screen is added to `a11y.spec.ts` in light and dark.
 - Component behaviour is tested in the library, with the component.
+
+## Skills
+
+Project skills live in `.claude/skills/` and load automatically when their description matches the task. The
+rules above stay the source of truth; a skill adds the steps.
+
+| Skill                        | Use it when                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `using-ui-kit`               | Building or styling any interface; a `ds/*` rule fails; the kit lacks something       |
+| `adding-a-screen`            | A new page, route, feature folder, dialog or navigation entry                         |
+| `adding-server-data`         | New data or actions: `Api`, mock, query hooks, keys, stores; wiring a real backend    |
+| `testing-agentweb`           | Vitest and Playwright tests; a failing gate                                           |
+| `writing-typescript`         | Strict-mode errors, casts, types for API data                                         |
+| `tanstack-vue-query`         | Query and mutation behaviour in Vue (derived from a community skill)                  |
+| `vue-pinia-best-practices`   | Stores: what belongs in one, reactivity, persistence (adapted from vuejs-ai)          |
+| `nuxt-ui`                    | What sits under a `P*` wrapper, and its API (adapted from the official Nuxt UI skill) |
+| `vue-best-practices`         | Component and composable design, reactivity (adapted from vuejs-ai)                   |
+| `vue-testing-best-practices` | Flaky, brittle or teleport-related Vue tests (adapted from vuejs-ai)                  |
+
+The last five are adapted from published MIT-licensed skills. Each records its origin, commit, licence and what
+was changed in a "Source" section, with the licence text beside it. When updating one from upstream, re-read
+the new text in full, keep this repository's rules on top, and update that section.

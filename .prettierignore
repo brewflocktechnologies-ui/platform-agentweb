@@ -6,3 +6,7 @@ components.d.ts
 playwright-report
 test-results
 plan
+# Skill references copied from upstream, kept byte-identical (see each SKILL.md "Source").
+.claude/skills/*/references
+.claude/skills/*/reference
+.claude/skills/*/LICENSE.md
