@@ -1,4 +1,8 @@
+import { createChatSetupHttp, type ChatSetupApi } from './areas/chatSetup'
+import { createChatSuperviseHttp, type ChatSuperviseApi } from './areas/chatSupervise'
+import { createChatWorkHttp, type ChatWorkApi } from './areas/chatWork'
 import { createOrgsHttp } from './areas/orgs'
+import { createWorkspaceContextHttp, type WorkspaceContextApi } from './areas/workspaceContext'
 import { createPlanHttp } from './areas/plan'
 import { createTeamHttp } from './areas/team'
 import { at, createHttpCore, pageOf, type HttpOptions } from './httpCore'
@@ -50,7 +54,9 @@ type Registry = Pick<
   | 'searchUsers'
 >
 
-export function createHttpApi(options: HttpOptions): Registry & Partial<Api> {
+export function createHttpApi(
+  options: HttpOptions,
+): Registry & ChatSetupApi & ChatWorkApi & ChatSuperviseApi & WorkspaceContextApi & Partial<Api> {
   const core = createHttpCore(options)
   const { call, query, paging } = core
   const tenantPath = (id: string) => `/v1/tenants/${encodeURIComponent(id)}`
@@ -59,6 +65,10 @@ export function createHttpApi(options: HttpOptions): Registry & Partial<Api> {
     ...createTeamHttp(core),
     ...createOrgsHttp(core),
     ...createPlanHttp(core),
+    ...createWorkspaceContextHttp(core),
+    ...createChatSetupHttp(core),
+    ...createChatWorkHttp(core),
+    ...createChatSuperviseHttp(core),
     async listMyTenants() {
       const raw = await call<{ items: MyTenant[] }>('GET', '/v1/me/tenants?size=100')
       return raw.items

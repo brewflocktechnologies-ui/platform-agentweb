@@ -1,38 +1,37 @@
 <script setup lang="ts">
-/** Maps conversations onto the design system's queue, with the filters behind a button if asked. */
+/** Maps the inbox rows onto the design system's queue, with the filters behind a button if asked. */
 import { PConversationQueue, type QueueItem } from '@brewflocktechnologies-ui/ui-kit'
 import { computed } from 'vue'
-import type { Conversation } from '@/api'
-import type { InboxFilter, InboxSort } from '@/stores/ui'
+import type { InboxSort } from '@/stores/ui'
 import { shortAge } from '@/utils/format'
 import InboxFilters from './InboxFilters.vue'
-import { STATE_LABEL } from './inbox'
+import { ROW_STATUS, type InboxRow, type WorkFilter } from './inbox'
 
 const props = defineProps<{
   title: string
   /** How many the chosen filter holds, whatever the search box says. */
   count: number
-  conversations: Conversation[]
+  rows: InboxRow[]
   selectedId?: string
   emptyText: string
-  counts?: Record<InboxFilter, number>
+  counts?: Record<WorkFilter, number>
   /** For widths with no room for the filter column. */
   withFilters?: boolean
 }>()
 const search = defineModel<string>('search', { required: true })
 const sort = defineModel<InboxSort>('sort', { required: true })
-const filter = defineModel<InboxFilter>('filter', { required: true })
+const filter = defineModel<WorkFilter>('filter', { required: true })
 
 const items = computed<QueueItem[]>(() =>
-  props.conversations.map((conversation) => ({
-    id: conversation.id,
-    to: `/inbox/${conversation.id}`,
-    name: conversation.customer,
-    age: shortAge(conversation.lastAt),
-    preview: conversation.preview,
-    status: STATE_LABEL[conversation.state],
-    tone: conversation.state === 'waiting' ? 'warning' : 'primary',
-    strong: conversation.state === 'ai',
+  props.rows.map((row) => ({
+    id: row.id,
+    to: `/inbox/${row.id}`,
+    name: row.name,
+    age: shortAge(row.at),
+    preview: row.subject,
+    status: row.unread ? `${ROW_STATUS[row.kind]} · ${row.unread} new` : ROW_STATUS[row.kind],
+    tone: row.kind === 'waiting' ? 'warning' : 'primary',
+    strong: row.unread > 0,
   })),
 )
 </script>

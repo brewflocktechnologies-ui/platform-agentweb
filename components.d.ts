@@ -16,5 +16,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     TenantGate: typeof import('./src/components/TenantGate.vue')['default']
+    WorkspaceGate: typeof import('./src/components/WorkspaceGate.vue')['default']
   }
 }

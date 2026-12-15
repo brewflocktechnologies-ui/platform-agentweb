@@ -36,23 +36,3 @@ test('says that configuring is not available', async ({ page }) => {
   await page.getByRole('button', { name: 'Configure → Research Agent' }).click()
   await expect(page.getByText('Settings for Research Agent').first()).toBeVisible()
 })
-
-test('searches people and switches tabs', async ({ page }) => {
-  await page.getByRole('link', { name: 'Human Agents' }).click()
-  const table = page.getByRole('table')
-  const rows = table.locator('tbody tr')
-  await expect(rows).toHaveCount(4)
-
-  const search = page.getByRole('searchbox', { name: 'Search people' })
-  await search.fill('billing')
-  await expect(rows).toHaveCount(1)
-  await expect(rows).toContainText('Jordan Taylor')
-  await search.fill('nobody at all')
-  await expect(table).toContainText('No people match your search.')
-
-  await page.getByRole('tab', { name: 'Teams' }).click()
-  await expect(page.getByRole('tabpanel')).toContainText('not part of this version')
-
-  await page.getByRole('button', { name: '+ Invite agent' }).click()
-  await expect(page.getByText('Invite link copied').first()).toBeVisible()
-})

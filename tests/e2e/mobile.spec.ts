@@ -31,17 +31,17 @@ test('navigates from the menu drawer, and nothing is cut off', async ({ page }) 
 
 test('shows the conversation list or one conversation', async ({ page }) => {
   await go(page, 'Inbox')
-  await page.getByRole('link', { name: /David Miller/ }).click()
-  await expect(page).toHaveURL('/inbox/david-miller')
+  await page.getByRole('link', { name: /Vera Visitor/ }).click()
+  await expect(page).toHaveURL(/\/inbox\/.+/)
   const back = page.getByRole('link', { name: 'Back to conversations' })
   await expect(back).toBeFocused()
   await expect(page.getByRole('searchbox', { name: 'Search customers' })).toBeHidden()
 
   await back.click()
   await expect(page).toHaveURL('/inbox')
-  await expect(page.getByRole('link', { name: /David Miller/ })).toBeFocused()
+  await expect(page.getByRole('link', { name: /Vera Visitor/ })).toBeFocused()
 
   await page.getByRole('button', { name: 'Filters' }).click()
-  await page.getByRole('button', { name: /Waiting for human/ }).click()
-  await expect(page.getByRole('heading', { name: 'Waiting for human (1)' })).toBeVisible()
+  await page.getByRole('button', { name: /Waiting for an agent/ }).click()
+  await expect(page.getByRole('heading', { name: 'Waiting for an agent (1)' })).toBeVisible()
 })

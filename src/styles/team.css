@@ -36,3 +36,7 @@
 .team-found {
   margin: 0.25rem 0 0.75rem;
 }
+.workspace-switcher {
+  max-width: 20rem;
+  margin-bottom: 1rem;
+}

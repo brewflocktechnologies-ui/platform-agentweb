@@ -2,14 +2,13 @@
 /** Maps the inbox's filters and counts onto the design system's filter column. */
 import { PInboxFilters } from '@brewflocktechnologies-ui/ui-kit'
 import { computed } from 'vue'
-import type { InboxFilter } from '@/stores/ui'
-import { FILTER_GROUPS } from './inbox'
+import { FILTER_GROUPS, type WorkFilter } from './inbox'
 
 const props = withDefaults(
-  defineProps<{ counts?: Record<InboxFilter, number>; heading?: boolean }>(),
+  defineProps<{ counts?: Record<WorkFilter, number>; heading?: boolean }>(),
   { counts: undefined, heading: true },
 )
-const selected = defineModel<InboxFilter>({ required: true })
+const selected = defineModel<WorkFilter>({ required: true })
 
 const groups = computed(() =>
   FILTER_GROUPS.map((group) => ({
@@ -24,6 +23,6 @@ const groups = computed(() =>
     :model-value="selected"
     :groups="groups"
     :heading="heading ? 'Inbox' : undefined"
-    @update:model-value="selected = $event as InboxFilter"
+    @update:model-value="selected = $event as WorkFilter"
   />
 </template>

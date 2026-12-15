@@ -1,76 +1,154 @@
 /** What the inbox shows, worked out from the data. No Vue here, so it is easy to test. */
-import type { Conversation, ConversationState, Inbox } from '@/api'
-import type { InboxFilter, InboxSort } from '@/stores/ui'
+import type {
+  ChatAssignment,
+  ChatConversation,
+  ChatInbox,
+  ChatMessage,
+  ChatQueueEntry,
+} from '@/api/areas/chatTypes'
+import type { InboxSort } from '@/stores/ui'
 
-export interface FilterRow {
-  id: InboxFilter
-  label: string
-  /** Drawn bold. */
-  strong?: boolean
-}
+/** open: yours and waiting; mine: yours, open; waiting: in an inbox queue; closed: yours, closed. */
+export type WorkFilter = 'open' | 'mine' | 'waiting' | 'closed'
 
-export const FILTER_GROUPS: Array<{ label?: string; rows: FilterRow[] }> = [
+export const FILTER_GROUPS: Array<{
+  label?: string
+  rows: Array<{ id: WorkFilter; label: string; strong?: boolean }>
+}> = [
   {
     rows: [
       { id: 'open', label: 'All open', strong: true },
-      { id: 'mine', label: 'Your inbox' },
-      { id: 'waiting', label: 'Waiting for human', strong: true },
-      { id: 'mentions', label: 'Mentions' },
+      { id: 'mine', label: 'Your conversations' },
+      { id: 'waiting', label: 'Waiting for an agent', strong: true },
+      { id: 'closed', label: 'Closed' },
     ],
   },
-  {
-    label: 'AI AGENTS',
-    rows: [
-      { id: 'ai', label: 'AI handling now', strong: true },
-      { id: 'resolved-ai', label: 'Resolved by AI' },
-    ],
-  },
-  { label: 'CHANNELS', rows: [{ id: 'web', label: 'Web chat', strong: true }] },
 ]
 
-export const filterLabel = (id: InboxFilter): string =>
+export const filterLabel = (id: WorkFilter): string =>
   FILTER_GROUPS.flatMap((group) => group.rows).find((row) => row.id === id)?.label ?? ''
 
-const MATCHES: Record<InboxFilter, (c: Conversation, userId: string) => boolean> = {
-  open: () => true,
-  mine: (c, userId) => c.assigneeId === userId,
-  waiting: (c) => c.state === 'waiting',
-  mentions: (c) => c.mentioned,
-  ai: (c) => c.aiHandling,
-  // The demo data only counts these; it does not hold them.
-  'resolved-ai': () => false,
-  web: (c) => c.channel === 'web',
+/** One line of the list: one of your conversations, or a waiting one you could claim. */
+export interface InboxRow {
+  /** The conversation id: it is what the address carries. */
+  id: string
+  kind: 'mine' | 'closed' | 'waiting'
+  name: string
+  subject: string
+  at: number
+  /** Messages you have not read. */
+  unread: number
+  entry?: ChatQueueEntry
+  conversation?: ChatConversation
 }
 
-export function filterCounts(inbox: Inbox, userId: string): Record<InboxFilter, number> {
-  const count = (id: InboxFilter) =>
-    inbox.conversations.filter((c) => MATCHES[id](c, userId)).length
+export function buildRows(conversations: ChatConversation[], queue: ChatQueueEntry[]): InboxRow[] {
+  const rows: InboxRow[] = conversations.map((c) => ({
+    id: c.id,
+    kind: c.lifecycle === 'CLOSED' ? 'closed' : 'mine',
+    name: c.customer?.displayName ?? 'Customer',
+    subject: c.subject ?? 'No subject',
+    at: c.lastMessageAt ?? c.createdAt,
+    unread: c.lifecycle === 'CLOSED' ? 0 : Math.max(0, c.lastMessageSeq - c.myLastReadSeq),
+    conversation: c,
+  }))
+  const known = new Set(rows.map((r) => r.id))
+  for (const e of queue) {
+    if (known.has(e.conversationId)) continue
+    rows.push({
+      id: e.conversationId,
+      kind: 'waiting',
+      name: e.customerDisplayName ?? 'Customer',
+      subject: e.subject ?? 'No subject',
+      at: e.queuedAt,
+      unread: 0,
+      entry: e,
+    })
+  }
+  return rows
+}
+
+const MATCHES: Record<WorkFilter, (r: InboxRow) => boolean> = {
+  open: (r) => r.kind !== 'closed',
+  mine: (r) => r.kind === 'mine',
+  waiting: (r) => r.kind === 'waiting',
+  closed: (r) => r.kind === 'closed',
+}
+
+export function filterCounts(rows: InboxRow[]): Record<WorkFilter, number> {
+  const count = (id: WorkFilter) => rows.filter(MATCHES[id]).length
   return {
     open: count('open'),
     mine: count('mine'),
     waiting: count('waiting'),
-    mentions: count('mentions'),
-    ai: count('ai'),
-    'resolved-ai': inbox.resolvedByAi,
-    web: count('web'),
+    closed: count('closed'),
   }
 }
 
-export function listConversations(
-  conversations: Conversation[],
-  options: { userId: string; filter: InboxFilter; sort: InboxSort; search: string },
-): Conversation[] {
+export function listRows(
+  rows: InboxRow[],
+  options: { filter: WorkFilter; sort: InboxSort; search: string },
+): InboxRow[] {
   const needle = options.search.trim().toLowerCase()
   const direction = options.sort === 'newest' ? -1 : 1
-  return conversations
-    .filter((c) => MATCHES[options.filter](c, options.userId))
-    .filter((c) => c.customer.toLowerCase().includes(needle))
-    .sort((a, b) => (a.lastAt - b.lastAt) * direction)
+  return rows
+    .filter(MATCHES[options.filter])
+    .filter(
+      (r) => r.name.toLowerCase().includes(needle) || r.subject.toLowerCase().includes(needle),
+    )
+    .sort((a, b) => (a.at - b.at) * direction)
 }
 
-export const STATE_LABEL: Record<ConversationState, string> = {
-  ai: 'AI answering',
+export const ROW_STATUS: Record<InboxRow['kind'], string> = {
+  mine: 'Yours',
   waiting: 'Waiting',
-  assigned: 'Assigned',
-  resolved: 'Resolved',
+  closed: 'Closed',
 }
+
+/** Messages with the new ones added: ascending by seq, one per seq and one per client message id. */
+export function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const bySeq = new Map<number, ChatMessage>()
+  for (const m of [...current, ...incoming]) if (!bySeq.has(m.seq)) bySeq.set(m.seq, m)
+  const seen = new Set<string>()
+  return [...bySeq.values()]
+    .sort((a, b) => a.seq - b.seq)
+    .filter((m) => !seen.has(m.clientMessageId) && !!seen.add(m.clientMessageId))
+}
+
+export const lastSeq = (messages: ChatMessage[]): number => messages.at(-1)?.seq ?? 0
+
+/** Seconds an offer has left (0 when it is over or has no end). */
+export function secondsLeft(offer: ChatAssignment, now: number): number {
+  return offer.offerExpiresAt === null
+    ? 0
+    : Math.max(0, Math.ceil((offer.offerExpiresAt - now) / 1000))
+}
+
+/** Offers still open at `now`, and the ones that ran out (so the screen can say so). */
+export function splitOffers(offers: ChatAssignment[], now: number) {
+  return {
+    live: offers.filter((o) => secondsLeft(o, now) > 0),
+    expired: offers.filter((o) => secondsLeft(o, now) === 0),
+  }
+}
+
+/** The inboxes a conversation can be transferred to: active ones other than where it is. */
+export const transferTargets = (inboxes: ChatInbox[], current: string): ChatInbox[] =>
+  inboxes.filter((i) => i.status === 'ACTIVE' && i.id !== current)
+
+/** The body is sendable: not blank and at most 8192 UTF-8 bytes. */
+export const canSend = (text: string): boolean =>
+  text.trim().length > 0 && new TextEncoder().encode(text).length <= 8192
+
+/** The kit's status menu has no "break": show it as away. */
+export type PresenceShown = 'online' | 'busy' | 'away' | 'offline'
+const TO_PRESENCE = {
+  AVAILABLE: 'online',
+  BUSY: 'busy',
+  AWAY: 'away',
+  BREAK: 'away',
+  OFFLINE: 'offline',
+} as const
+export const presenceOf = (status: keyof typeof TO_PRESENCE): PresenceShown => TO_PRESENCE[status]
+export const statusOf = (presence: PresenceShown) =>
+  (({ online: 'AVAILABLE', busy: 'BUSY', away: 'AWAY', offline: 'OFFLINE' }) as const)[presence]

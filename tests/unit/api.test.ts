@@ -11,25 +11,9 @@ describe('dummy data files', () => {
       expect(agent).toMatchObject({ id: expect.any(String), name: expect.any(String) })
       expect(agent.status).toBe('active')
     }
-    for (const person of await api.listPeople()) {
-      expect(['online', 'away']).toContain(person.presence)
-      expect(['Admin', 'Lead', 'Agent']).toContain(person.role)
-      expect(person.liveLoad).toBeLessThanOrEqual(person.capacity)
+    for (const note of await api.listNotifications()) {
+      expect(note).toMatchObject({ id: expect.any(String), title: expect.any(String) })
     }
-    const { conversations } = await api.getInbox()
-    for (const c of conversations) {
-      expect(['ai', 'waiting', 'assigned', 'resolved']).toContain(c.state)
-      const messages = await api.listMessages(c.id)
-      expect(messages.length).toBeGreaterThan(0)
-      for (const m of messages) expect(['customer', 'ai', 'agent']).toContain(m.author)
-      // The list preview is the last message of the thread.
-      expect(messages.at(-1)!.text).toBe(c.preview)
-    }
-  })
-
-  it('shows the times the design shows', async () => {
-    const { conversations } = await make().getInbox()
-    expect(conversations.map((c) => (NOW - c.lastAt) / 60_000)).toEqual([2, 8, 14])
   })
 })
 
@@ -39,20 +23,6 @@ describe('mock API', () => {
     await api.createAgent({ name: 'Onboarding Agent', description: 'Guides new users.' })
     expect(await api.listAgents()).toHaveLength(5)
     expect((await api.listKpis())[0]!.value).toBe('5')
-  })
-
-  it('takes over a conversation and records a reply', async () => {
-    const api = make()
-    await api.takeOver('sarah-jenkins', 'u-alex')
-    await api.sendMessage('sarah-jenkins', 'Hello')
-    const { conversations } = await api.getInbox()
-    expect(conversations[0]).toMatchObject({
-      state: 'assigned',
-      aiHandling: false,
-      assigneeId: 'u-alex',
-      preview: 'Hello',
-    })
-    expect((await api.listMessages('sarah-jenkins')).at(-1)).toMatchObject({ author: 'agent' })
   })
 
   it('marks notifications read and clears them', async () => {

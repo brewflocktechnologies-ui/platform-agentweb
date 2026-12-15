@@ -1,15 +1,16 @@
-import type { Agent, Api, Conversation, Kpi, Message, Notification, Person, User } from '../types'
+import type { Agent, Api, Kpi, Notification, User } from '../types'
 import agentsJson from './data/agents.json'
-import conversationsJson from './data/conversations.json'
 import kpisJson from './data/kpis.json'
-import messagesJson from './data/messages.json'
+import { createChatSetupMock } from '../areas/chatSetup.mock'
+import { createChatSuperviseMock } from '../areas/chatSupervise.mock'
+import { createChatWorkMock } from '../areas/chatWork.mock'
 import { createOrgsMock } from '../areas/orgs.mock'
+import { createWorkspaceContextMock } from '../areas/workspaceContext.mock'
 import { createPlanMock } from '../areas/plan.mock'
 import { createTeamMock } from '../areas/team.mock'
 import { createMockTenants } from './tenants'
 import { createWorld } from './world'
 import notificationsJson from './data/notifications.json'
-import peopleJson from './data/people.json'
 import userJson from './data/user.json'
 
 export interface MockOptions {
@@ -32,17 +33,6 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
   const user = copy(userJson) as User
   const agents = copy(agentsJson) as Agent[]
   const kpis = copy(kpisJson) as Array<Omit<Kpi, 'value'> & { value: string | null }>
-  const people = copy(peopleJson) as Person[]
-  const resolvedByAi = conversationsJson.resolvedByAi
-  const conversations: Conversation[] = (
-    copy(conversationsJson.items) as Stored<Conversation>[]
-  ).map(({ minutesAgo, ...rest }) => ({ ...rest, lastAt: ago(minutesAgo) }))
-  const messages = new Map<string, Message[]>(
-    Object.entries(copy(messagesJson) as Record<string, Stored<Message>[]>).map(([id, list]) => [
-      id,
-      list.map(({ minutesAgo, ...rest }) => ({ ...rest, at: ago(minutesAgo) })),
-    ]),
-  )
   let notifications: Notification[] = (copy(notificationsJson) as Stored<Notification>[]).map(
     ({ minutesAgo, ...rest }) => ({ ...rest, at: ago(minutesAgo) }),
   )
@@ -53,12 +43,6 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
   const reply = <T>(value: T): Promise<T> =>
     new Promise((resolve) => setTimeout(() => resolve(copy(value)), delay))
 
-  function conversation(id: string): Conversation {
-    const found = conversations.find((c) => c.id === id)
-    if (!found) throw new Error(`Unknown conversation: ${id}`)
-    return found
-  }
-
   const env = { startedAt, now, reply, nextId }
   const tenants = createMockTenants(env)
   const world = createWorld(env)
@@ -68,6 +52,10 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
     ...createTeamMock(env, world),
     ...createOrgsMock(env, world),
     ...createPlanMock(env, world),
+    ...createWorkspaceContextMock(env, world),
+    ...createChatSetupMock(env, world),
+    ...createChatWorkMock(env, world),
+    ...createChatSuperviseMock(env, world),
     listMyTenants: () => reply(world.myTenants),
     getCurrentUser: () => reply(user),
     listAgents: () => reply(agents),
@@ -84,22 +72,6 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
     },
     // The first card counts the agents, so it stays right after one is created.
     listKpis: () => reply(kpis.map((k) => ({ ...k, value: k.value ?? String(agents.length) }))),
-    listPeople: () => reply(people),
-    getInbox: () => reply({ conversations, resolvedByAi }),
-    listMessages: (id) => reply(messages.get(id) ?? []),
-    sendMessage: async (id, text) => {
-      const target = conversation(id)
-      const message: Message = { id: nextId('message'), author: 'agent', text, at: now() }
-      messages.set(id, [...(messages.get(id) ?? []), message])
-      target.preview = text
-      target.lastAt = message.at
-      return reply(message)
-    },
-    takeOver: async (id, userId) => {
-      const target = conversation(id)
-      Object.assign(target, { state: 'assigned', aiHandling: false, assigneeId: userId })
-      return reply(target)
-    },
     listNotifications: () => reply(notifications),
     markAllNotificationsRead: async () => {
       notifications = notifications.map((n) => ({ ...n, unread: false }))

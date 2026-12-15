@@ -84,7 +84,14 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
 - A new server call starts as a method on `Api` with types, implemented in the mock. Do not invent production
   endpoints: the real client follows the backend's OpenAPI contract when there is one.
 
-## Realtime and streaming (not built yet)
+## Realtime and streaming
+
+- **Chat live updates are built** (`src/realtime`): `connection.ts` is the one adapter (Centrifugo SDK, the channels are in the
+  token from `POST /agents/me/realtime/token`), `events.ts` validates and de-duplicates, `useRealtime.ts` shares one
+  connection between the Inbox and the supervisor list. An event only says that something changed: it invalidates the
+  tenant's `chatwork`/`chatsupervise` queries and REST gives the data. While live, polling slows to a 30 s safety net
+  (`pollEvery`); when the connection is down or the person is not an agent, polling is as before. The mock answers with
+  an in-page bus (`api/mock/localBus.ts`). Not built: AI streaming.
 
 - Realtime goes through Centrifugo's official SDK behind one adapter. Components never open a socket.
 - Validate each event, drop duplicates and out-of-order ones, update the query cache, and unsubscribe on
