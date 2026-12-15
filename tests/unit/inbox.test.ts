@@ -32,6 +32,8 @@ const conv = (id: string, over: Partial<ChatConversation> = {}): ChatConversatio
   closedAt: null,
   closeReason: null,
   myLastReadSeq: 1,
+  peerLastReadSeq: 0,
+  peerLastDeliveredSeq: 0,
   version: 1,
   customer: { contactId: 'c', displayName: `Customer ${id}` },
   assignedAgentUserId: 'me',

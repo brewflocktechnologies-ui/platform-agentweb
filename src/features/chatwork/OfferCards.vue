@@ -18,14 +18,26 @@ const now = useNow()
 const split = computed(() => splitOffers(props.offers, now.value))
 // An offer that ran out disappears with a note.
 const notes = ref<Array<{ id: string; text: string }>>([])
+function note(o: ChatAssignment) {
+  if (notes.value.some((n) => n.id === o.id)) return
+  const text = `The offer from ${o.customerDisplayName ?? 'a customer'} expired.`
+  notes.value.push({ id: o.id, text })
+  announce(text)
+}
+// An offer can run out in two ways: still listed with no time left, or already dropped by the list (the server
+// expires it, and the next fetch can come before this page's clock ticks over). An offer that goes while it still
+// had time left was answered here or elsewhere: no note.
+const known = new Map<string, ChatAssignment>()
 watch(
-  () => split.value.expired,
-  (list) => {
-    for (const o of list) {
-      if (notes.value.some((n) => n.id === o.id)) continue
-      const text = `The offer from ${o.customerDisplayName ?? 'a customer'} expired.`
-      notes.value.push({ id: o.id, text })
-      announce(text)
+  [() => props.offers, now],
+  ([offers]) => {
+    for (const o of split.value.expired) note(o)
+    const listed = new Set(offers.map((o) => o.id))
+    for (const o of offers) known.set(o.id, o)
+    for (const [id, o] of known) {
+      if (listed.has(id)) continue
+      known.delete(id)
+      if (o.offerExpiresAt !== null && secondsLeft(o, Date.now()) === 0) note(o)
     }
   },
   { immediate: true },

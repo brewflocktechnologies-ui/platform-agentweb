@@ -340,6 +340,30 @@ input[data-part~='queue-search']:focus-visible {
   padding: 0;
 }
 
+/* New-chat count on a sidebar entry (an item's `badge`, see AppSidebar). Collapsed, the label and the trailing part are
+   hidden by Nuxt UI, so the badge is put back over the corner of the icon. */
+[data-part~='side-nav-menu'] [data-slot='link'] {
+  position: relative;
+}
+[data-part~='side-nav-menu'] [data-slot='linkTrailing'] {
+  margin-inline-start: auto;
+}
+[data-part~='side-nav'][data-collapsed]
+  [data-part~='side-nav-menu']
+  [data-slot='linkTrailing']:has([data-part~='nav-badge']) {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  display: flex;
+  margin: 0;
+}
+[data-part~='nav-badge'] {
+  min-width: 18px;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* Top bar breadcrumb (PTopBar). */
 [data-part~='crumbs'] [data-slot='list'] {
   gap: 8px;

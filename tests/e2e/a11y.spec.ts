@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark']) {
       await scan(page, 'people')
 
       await page.getByRole('link', { name: 'Inbox' }).click()
-      await expect(page.locator('[data-part="message"]')).toHaveCount(3)
+      await expect(page.locator('[data-author]')).toHaveCount(3)
       await scan(page, 'inbox')
 
       await page.getByRole('link', { name: 'Tenants' }).click()
