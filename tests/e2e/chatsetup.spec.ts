@@ -74,7 +74,8 @@ test('an owner sets up an inbox, a widget site and agents', async ({ page }) => 
   const key = page.getByRole('dialog', { name: /Shop: widget key/ })
   const value = (await key.getByTestId('widget-key').textContent()) ?? ''
   expect(value).toMatch(/^wk_/)
-  await expect(key).toContainText('Example snippet only')
+  await expect(key.getByLabel('Embed snippet')).toContainText(`data-widget-key="${value}"`)
+  await expect(key.getByLabel('Embed snippet')).toContainText('/embed/v1/loader.js')
   await key.getByRole('button', { name: 'Copy key' }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value)
   await key.getByRole('button', { name: 'Done' }).click()

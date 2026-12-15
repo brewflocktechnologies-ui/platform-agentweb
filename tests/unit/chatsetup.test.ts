@@ -39,8 +39,12 @@ describe('setup helpers', () => {
       'at most 20',
     )
   })
-  it('puts the widget key in the example snippet', () => {
-    expect(embedSnippet('wk_abc')).toContain('data-widget-key="wk_abc"')
+  it('builds the embed tag of the widget from its key and the two origins', () => {
+    const tag = embedSnippet('wk_abc', 'https://cdn.example', 'https://api.example')
+    expect(tag).toContain('src="https://cdn.example/embed/v1/loader.js"')
+    expect(tag).toContain('data-widget-key="wk_abc"')
+    expect(tag).toContain('data-api="https://api.example"')
+    expect(tag).toContain('data-system="default"')
   })
 })
 
