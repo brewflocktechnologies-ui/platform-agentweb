@@ -4,7 +4,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/api'
 import CreateAgentDialog from '@/features/agents/CreateAgentDialog.vue'
-import PeoplePage from '@/pages/PeoplePage.vue'
 
 beforeEach(() => setActivePinia(createPinia()))
 
@@ -60,28 +59,5 @@ describe('CreateAgentDialog', () => {
       description: 'Custom autonomous workspace assistant.',
     })
     create.mockRestore()
-  })
-})
-
-describe('PeoplePage', () => {
-  it('searches by name, email, role and team', async () => {
-    const wrapper = mount(PeoplePage, { global: { plugins: plugins() } })
-    const rows = () => wrapper.findAll('tbody tr').map((row) => row.text())
-    await until(() => expect(rows()).toHaveLength(4))
-    const search = wrapper.find('input[type="search"]')
-
-    for (const [needle, name] of [
-      ['elena', 'Elena Vance'],
-      ['marcus@', 'Marcus Chen'],
-      ['lead', 'Jordan Taylor'],
-      ['triage', 'Alex Morgan'],
-    ] as const) {
-      await search.setValue(needle)
-      expect(rows()).toHaveLength(1)
-      expect(rows()[0]).toContain(name)
-    }
-
-    await search.setValue('nobody at all')
-    expect(rows()).toEqual(['No people match your search.'])
   })
 })

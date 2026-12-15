@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  PAlert,
   PButton,
   PConversationPanel,
   PHandoffNotice,
@@ -8,19 +9,49 @@ import {
   usePlatformToast,
   type PanelMessage,
 } from '@brewflocktechnologies-ui/ui-kit'
-import { computed, ref } from 'vue'
-import type { Conversation, Message } from '@/api'
-import { useMessagesQuery, useSendMessage, useTakeOver } from '@/queries/inbox'
-import { useSessionStore } from '@/stores/session'
-import { STATE_LABEL } from './inbox'
+import { computed, ref, watch } from 'vue'
+import type { ChatConversation, ChatInbox } from '@/api/areas/chatTypes'
+import CloseDialog from '@/features/chatwork/CloseDialog.vue'
+import TransferDialog from '@/features/chatwork/TransferDialog.vue'
+import { useVisible } from '@/features/chatwork/useVisible'
+import { chatError } from '@/features/chat/chatErrors'
+import { useMessagesQuery, useSendMessage, useSetReadCursor } from '@/queries/chatWork'
+import { canSend, lastSeq } from './inbox'
 
-const props = defineProps<{ conversation: Conversation }>()
+const props = defineProps<{
+  workspaceId: string
+  conversation: ChatConversation
+  inboxes: ChatInbox[]
+  meId: string
+}>()
+const emit = defineEmits<{ gone: [] }>()
 
-const session = useSessionStore()
 const { notify } = usePlatformToast()
-const messages = useMessagesQuery(() => props.conversation.id)
-const sendMessage = useSendMessage()
-const takeOver = useTakeOver()
+const visible = useVisible()
+const open = computed(() => props.conversation.lifecycle === 'OPEN')
+const mine = computed(() => props.conversation.assignedAgentUserId === props.meId)
+const name = computed(() => props.conversation.customer?.displayName ?? 'Customer')
+const messages = useMessagesQuery(
+  () => props.workspaceId,
+  () => props.conversation.id,
+  open,
+)
+const send = useSendMessage(() => props.workspaceId)
+const setCursor = useSetReadCursor(() => props.workspaceId)
+
+const thread = computed<PanelMessage[]>(() =>
+  (messages.data.value ?? []).map((m) => ({
+    id: m.id,
+    side: m.senderType === 'CUSTOMER' ? 'start' : 'end',
+    author:
+      m.senderType === 'CUSTOMER'
+        ? name.value
+        : m.participantId === props.meId
+          ? 'You'
+          : 'Support team',
+    text: m.body,
+  })),
+)
 
 /** Unsent text, kept per conversation so switching does not lose it. */
 const drafts = ref<Record<string, string>>({})
@@ -29,60 +60,61 @@ const draft = computed({
   set: (text) => (drafts.value[props.conversation.id] = text),
 })
 
-const mine = computed(() => props.conversation.assigneeId === session.user?.id)
-const resolved = computed(() => props.conversation.state === 'resolved')
-const status = computed(() => {
-  if (props.conversation.state !== 'assigned') return STATE_LABEL[props.conversation.state]
-  return mine.value ? `Assigned to ${session.user?.name}` : 'Assigned'
-})
-
-const AUTHOR: Record<Message['author'], string> = {
-  customer: 'Customer',
-  ai: 'AI agent',
-  agent: 'Support team',
-}
-
-const thread = computed<PanelMessage[]>(() =>
-  (messages.data.value ?? []).map((message) => ({
-    id: message.id,
-    side: message.author === 'customer' ? 'start' : 'end',
-    author: AUTHOR[message.author],
-    text: message.text,
-  })),
+// A send that failed keeps its id: sending it again cannot store the message twice.
+const failed = ref<{ conversationId: string; text: string; clientMessageId: string }>()
+const failedHere = computed(() =>
+  failed.value?.conversationId === props.conversation.id ? failed.value : undefined,
 )
 
-function send(text: string) {
+async function submit(text: string, clientMessageId: string = crypto.randomUUID()) {
   const conversationId = props.conversation.id
-  sendMessage.mutate(
-    { conversationId, text },
-    {
-      onSuccess: () => announce('Reply sent'),
-      onError: () => {
-        drafts.value[conversationId] = text
-        notify({ title: 'Reply not sent', description: 'Your text is back in the box.' })
-      },
-    },
-  )
+  if (!canSend(text)) {
+    drafts.value[conversationId] = text
+    notify({
+      title: 'Reply not sent',
+      description: 'A reply needs some text and at most 8192 bytes.',
+    })
+    return
+  }
+  try {
+    await send.mutateAsync({ conversationId, clientMessageId, body: text })
+    if (failed.value?.clientMessageId === clientMessageId) failed.value = undefined
+    if (drafts.value[conversationId] === text) drafts.value[conversationId] = ''
+    announce('Reply sent')
+  } catch (e) {
+    failed.value = { conversationId, text, clientMessageId }
+    if (!drafts.value[conversationId]) drafts.value[conversationId] = text
+    notify({ title: 'Reply not sent', description: chatError(e, 'Your text is kept: try again.') })
+  }
 }
+const retry = () =>
+  failedHere.value && submit(failedHere.value.text, failedHere.value.clientMessageId)
 
-function take() {
-  const userId = session.user?.id
-  if (!userId || takeOver.isPending.value) return
-  takeOver.mutate(
-    { conversationId: props.conversation.id, userId },
-    {
-      onSuccess: () => announce('You took over this conversation'),
-      onError: () => notify({ title: 'Could not take over', description: 'Please try again.' }),
-    },
-  )
-}
+// The read cursor only moves forward, and only while this thread is open and showing.
+let sentCursor = 0
+watch(
+  () => props.conversation.id,
+  () => (sentCursor = 0),
+)
+watch(
+  [() => lastSeq(messages.data.value ?? []), visible, () => props.conversation.myLastReadSeq],
+  ([seq, shown, read]) => {
+    if (!shown || !mine.value || seq <= Math.max(read, sentCursor)) return
+    sentCursor = seq
+    setCursor.mutate({ conversationId: props.conversation.id, seq })
+  },
+  { immediate: true },
+)
+
+const closing = ref(false)
+const transferring = ref(false)
 </script>
 
 <template>
   <PConversationPanel
     :thread-id="conversation.id"
-    :name="conversation.customer"
-    :subtitle="`Web chat · ${status}`"
+    :name="name"
+    :subtitle="`${conversation.subject ?? 'Web chat'} · ${open ? (mine ? 'Yours' : 'Open') : 'Closed'}`"
     :messages="thread"
     :state="messages.isError.value ? 'error' : messages.isPending.value ? 'loading' : 'ready'"
     @retry="messages.refetch()"
@@ -91,34 +123,72 @@ function take() {
       <slot name="back" />
     </template>
     <template #action>
-      <PButton
-        v-if="!mine && !resolved"
-        class="bf-btn bf-btn-outline"
-        color="neutral"
-        variant="outline"
-        @click="take"
-      >
-        Take over chat
-      </PButton>
+      <template v-if="open && mine">
+        <PButton
+          class="bf-btn bf-btn-outline"
+          color="neutral"
+          variant="outline"
+          @click="transferring = true"
+        >
+          Transfer
+        </PButton>
+        <PButton
+          class="bf-btn bf-btn-outline"
+          color="neutral"
+          variant="outline"
+          @click="closing = true"
+        >
+          Close chat
+        </PButton>
+      </template>
     </template>
     <template #notice>
-      <PHandoffNotice v-if="!resolved && conversation.aiHandling">
-        ✦ <strong>Demo Support AI</strong> is answering this chat
-        <template #action>
-          <PButton class="bf-btn bf-btn-primary bf-btn-sm" @click="take">Hand to my team</PButton>
-        </template>
-      </PHandoffNotice>
-      <PHandoffNotice v-else-if="!resolved && mine">
-        ✓ <strong>{{ session.user?.name }}</strong> took over this conversation
-      </PHandoffNotice>
+      <PHandoffNotice v-if="!open">This chat is closed.</PHandoffNotice>
+      <PHandoffNotice v-else-if="!mine">This chat is not assigned to you.</PHandoffNotice>
     </template>
     <template #reply>
-      <PReplyBox
-        v-model="draft"
-        :recipient="conversation.customer"
-        submit-label="Send Reply →"
-        @send="send"
-      />
+      <template v-if="open && mine">
+        <PAlert
+          v-if="failedHere"
+          color="error"
+          title="Your reply was not sent"
+          description="Your text is still in the box."
+          role="alert"
+        >
+          <template #actions>
+            <PButton
+              color="neutral"
+              variant="outline"
+              size="xs"
+              :loading="send.isPending.value"
+              @click="retry"
+            >
+              Retry
+            </PButton>
+          </template>
+        </PAlert>
+        <PReplyBox
+          v-model="draft"
+          :recipient="name"
+          submit-label="Send Reply →"
+          @send="(text: string) => submit(text)"
+        />
+      </template>
     </template>
   </PConversationPanel>
+  <CloseDialog
+    v-model:open="closing"
+    :workspace-id="workspaceId"
+    :conversation-id="conversation.id"
+    :name="name"
+  />
+  <TransferDialog
+    v-model:open="transferring"
+    :workspace-id="workspaceId"
+    :conversation-id="conversation.id"
+    :inbox-id="conversation.inboxId"
+    :inboxes="inboxes"
+    :name="name"
+    @transferred="emit('gone')"
+  />
 </template>

@@ -29,6 +29,7 @@ export async function problemError(response: Response): Promise<ApiError> {
   return new ApiError(
     response.status,
     problem.detail ?? problem.title ?? `Request failed (${response.status})`,
+    problem.code,
   )
 }
 

@@ -55,7 +55,7 @@ for (const theme of ['light', 'dark']) {
       await page.keyboard.press('Escape')
 
       await page.getByRole('link', { name: 'Human Agents' }).click()
-      await expect(page.getByRole('table')).toBeVisible()
+      await expect(page.getByRole('table', { name: 'Human agents' })).toBeVisible()
       await scan(page, 'people')
 
       await page.getByRole('link', { name: 'Inbox' }).click()

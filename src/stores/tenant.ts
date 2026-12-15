@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { setActiveTenant } from '@/api/context'
 import { queryClient } from '@/queries/client'
 import { readStored, writeStored } from './storage'
+import { useWorkspaceStore } from './workspace'
 
 const KEY = 'bf-tenant'
 
@@ -24,6 +25,8 @@ export const useTenantStore = defineStore('tenant', () => {
     // Everything of the previous tenant goes. Its keys carry its id, so nothing of it could be read for the new one;
     // clear() would also strand screens that are mounted (the tenants list, the other pages) with no data
     queryClient.removeQueries({ queryKey: ['tenant'] })
+    // A workspace belongs to one tenant
+    useWorkspaceStore().select(null)
   }
 
   /** After the list of tenants arrives: keep the chosen one if the person still belongs to it, else the first. */

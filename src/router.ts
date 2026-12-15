@@ -69,6 +69,16 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
             meta: { title: 'Workspace' },
           },
           {
+            path: 'chat/setup',
+            component: () => import('./pages/ChatSetupPage.vue'),
+            meta: { title: 'Chat setup' },
+          },
+          {
+            path: 'chat/supervise',
+            component: () => import('./pages/ChatSupervisePage.vue'),
+            meta: { title: 'Supervise chat' },
+          },
+          {
             path: 'plan',
             component: () => import('./pages/PlanPage.vue'),
             meta: { title: 'Plan & support' },

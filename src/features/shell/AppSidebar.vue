@@ -31,6 +31,11 @@ const TENANT_PAGES = computed<SideNavItem[]>(() => {
   const pages: SideNavItem[] = []
   if (tenant.can('member.manage')) pages.push({ label: 'Team', to: '/team', glyph: 'user' })
   pages.push({ label: 'Organizations', to: '/organizations', glyph: 'people' })
+  // Chat setup and supervision are for those who manage workspaces (the workspace role decides inside the page)
+  if (tenant.can('workspace.manage')) {
+    pages.push({ label: 'Chat setup', to: '/chat/setup', glyph: 'chat' })
+    pages.push({ label: 'Supervise chat', to: '/chat/supervise', glyph: 'people' })
+  }
   pages.push({ label: 'Plan & support', to: '/plan', glyph: 'lock' })
   return pages
 })
