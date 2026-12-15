@@ -3,7 +3,11 @@ import agentsJson from './data/agents.json'
 import conversationsJson from './data/conversations.json'
 import kpisJson from './data/kpis.json'
 import messagesJson from './data/messages.json'
+import { createOrgsMock } from '../areas/orgs.mock'
+import { createPlanMock } from '../areas/plan.mock'
+import { createTeamMock } from '../areas/team.mock'
 import { createMockTenants } from './tenants'
+import { createWorld } from './world'
 import notificationsJson from './data/notifications.json'
 import peopleJson from './data/people.json'
 import userJson from './data/user.json'
@@ -55,10 +59,16 @@ export function createMockApi({ delay = 150, now = Date.now }: MockOptions = {})
     return found
   }
 
-  const tenants = createMockTenants({ startedAt, now, reply, nextId })
+  const env = { startedAt, now, reply, nextId }
+  const tenants = createMockTenants(env)
+  const world = createWorld(env)
 
   return {
     ...tenants,
+    ...createTeamMock(env, world),
+    ...createOrgsMock(env, world),
+    ...createPlanMock(env, world),
+    listMyTenants: () => reply(world.myTenants),
     getCurrentUser: () => reply(user),
     listAgents: () => reply(agents),
     createAgent: async ({ name, description }) => {

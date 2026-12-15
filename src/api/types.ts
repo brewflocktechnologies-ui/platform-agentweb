@@ -1,3 +1,7 @@
+import type { OrgsApi } from './areas/orgs'
+import type { PlanApi } from './areas/plan'
+import type { TeamApi } from './areas/team'
+
 export interface User {
   id: string
   name: string
@@ -73,6 +77,17 @@ export interface Notification {
   unread: boolean
 }
 
+export type TenantRole = 'OWNER' | 'ADMIN' | 'MEMBER'
+
+/** A tenant the signed-in person belongs to, with their role in it. */
+export interface MyTenant {
+  tenantId: string
+  tenantKey: string
+  name: string
+  status: TenantStatus
+  role: TenantRole
+}
+
 export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED' | 'DELETED'
 
 export interface Tenant {
@@ -107,7 +122,7 @@ export interface TenantMember {
   userId: string
   displayName: string | null
   email: string | null
-  role: 'OWNER' | 'ADMIN' | 'MEMBER'
+  role: TenantRole
   status: 'INVITED' | 'ACTIVE' | 'REVOKED'
   createdAt: number
 }
@@ -146,8 +161,8 @@ export interface TenantQuery extends PageRequest {
   status?: TenantStatus
 }
 
-/** Everything the screens ask a server for. The mock implements it from JSON files. */
-export interface Api {
+/** The calls the first screens needed. The areas (team, organizations, plan) add theirs in `./areas`. */
+export interface BaseApi {
   getCurrentUser(): Promise<User>
   listAgents(): Promise<Agent[]>
   createAgent(input: NewAgent): Promise<Agent>
@@ -172,4 +187,13 @@ export interface Api {
   listTenantAudit(id: string, request: PageRequest): Promise<Page<AuditEntry>>
   /** Active users whose e-mail starts with the text (two characters or more). */
   searchUsers(query: string): Promise<UserHit[]>
+  /** The tenants the signed-in person belongs to, each with their role. */
+  listMyTenants(): Promise<MyTenant[]>
 }
+
+/** Everything the screens ask a server for. The mock implements it from JSON files. */
+export interface Api extends BaseApi, TeamApi, OrgsApi, PlanApi {}
+
+export type * from './areas/team'
+export type * from './areas/orgs'
+export type * from './areas/plan'

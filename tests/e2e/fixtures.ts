@@ -24,4 +24,6 @@ export async function signIn(page: Page) {
   await page.getByLabel('Password').fill('not-a-real-password')
   await page.getByRole('button', { name: 'Log In →' }).click()
   await expect(page).toHaveURL('/agents')
+  // The menu grows when the person's tenants arrive; clicking before that lands on whatever moved into place
+  await expect(page.getByRole('button', { name: /^Tenant:/ })).toBeVisible()
 }

@@ -4,6 +4,7 @@ import { api, type User } from '@/api'
 import { bff, bffConfigured, type BffSession } from '@/api/bff'
 import { queryClient } from '@/queries/client'
 import { readStored, writeStored } from './storage'
+import { useTenantStore } from './tenant'
 
 const KEY = 'bf-session'
 
@@ -58,6 +59,7 @@ export const useSessionStore = defineStore('session', () => {
     user.value = null
     platformAdmin.value = false
     queryClient.clear()
+    useTenantStore().reset()
   }
 
   async function signOut() {

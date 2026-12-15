@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { PNavDrawer, PWorkspaceLayout } from '@brewflocktechnologies-ui/ui-kit'
 import { ref, watch } from 'vue'
+import { useActiveTenant } from '@/composables/useActiveTenant'
+import { useTenantStore } from '@/stores/tenant'
 import { RouterView, useRoute } from 'vue-router'
 import { useIsNarrow } from '@/composables/useIsNarrow'
 import AppSidebar from '@/features/shell/AppSidebar.vue'
@@ -10,6 +12,15 @@ import { useUiStore } from '@/stores/ui'
 const ui = useUiStore()
 const route = useRoute()
 const narrow = useIsNarrow()
+
+// Keep the chosen tenant if the person still belongs to it, else the first one
+const tenants = useActiveTenant()
+const tenantStore = useTenantStore()
+watch(
+  () => tenants.tenants.value,
+  (list) => list.length > 0 && tenantStore.ensure(list.map((t) => t.tenantId)),
+  { immediate: true },
+)
 
 const menuOpen = ref(false)
 watch([() => route.path, narrow], () => (menuOpen.value = false))

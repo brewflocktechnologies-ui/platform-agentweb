@@ -1,0 +1,38 @@
+/* team screens. Layout only: colours come from the theme tokens. */
+.team-tenant {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.team-tenant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.team-tenant-row > :first-child {
+  margin-right: auto;
+}
+.team-tenant-name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.team-muted {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: 0.85em;
+}
+.team-person,
+.team-actions,
+.team-find {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.team-find > :first-child {
+  flex: 1;
+}
+.team-found {
+  margin: 0.25rem 0 0.75rem;
+}

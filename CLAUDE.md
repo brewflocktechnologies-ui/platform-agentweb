@@ -69,9 +69,17 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
 - Server data lives in TanStack Query and is never copied into Pinia. Pinia holds the session and how the
   screen is arranged.
 - Components get data through hooks in `src/queries`. Only those hooks and the session store call `api`.
-- Every query key is defined in `src/queries/keys.ts`. When tenants or workspaces arrive, their id goes into
-  every key.
-- Signing out clears the query cache (`src/queries/client.ts`). Do the same on any tenant switch.
+- Every query key is defined in `src/queries/keys.ts` or built with its `scoped(tenantId, ...)` helper. Data that
+  belongs to a tenant uses `scoped`, so its id is in every key and the keys start with `tenant`.
+- Signing out clears the query cache (`src/queries/client.ts`). Switching tenant removes the `tenant`-prefixed part of
+  it (`src/stores/tenant.ts`); never `clear()` on a switch, it strands screens that are mounted.
+- **Tenant context.** The tenant store holds only the chosen tenant id (its one stored value, `bf-tenant`). The HTTP
+  client (`src/api/httpCore.ts`, option `tenant: true`) is the only place that sets `X-Tenant-ID`. `useActiveTenant()`
+  gives the tenant, the person's role in it and `can(permission)` (`src/api/permissions.ts`, mirroring the platform-core
+  role seeds); it only decides what to show, the server checks every call and a 403 is explained. Tenant screens wrap
+  their content in `<TenantGate>` and are `enabled` only while a tenant is active.
+- The API is split into areas under `src/api/areas` (`team`, `orgs`, `plan`): each has its types, its HTTP calls and a
+  mock (`*.mock.ts`) that answers for the selected tenant through `src/api/mock/world.ts`.
 - Every screen that loads data handles loading, error and empty.
 - A new server call starts as a method on `Api` with types, implemented in the mock. Do not invent production
   endpoints: the real client follows the backend's OpenAPI contract when there is one.

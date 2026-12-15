@@ -6,4 +6,7 @@
 @import './base.css';
 @import './controls.css';
 @import './tenants.css';
+@import './team.css';
+@import './orgs.css';
+@import './plan.css';
 @source '../../node_modules/@brewflocktechnologies-ui/ui-kit/dist';
