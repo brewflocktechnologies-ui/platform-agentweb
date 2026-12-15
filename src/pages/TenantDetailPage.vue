@@ -17,6 +17,7 @@ import { ApiError } from '@/api'
 import LoadError from '@/components/LoadError.vue'
 import PagerBar from '@/components/PagerBar.vue'
 import ChangeStatusDialog from '@/features/tenants/ChangeStatusDialog.vue'
+import TenantPlanPanel from '@/features/plan/TenantPlanPanel.vue'
 import RenameTenantDialog from '@/features/tenants/RenameTenantDialog.vue'
 import { actionLabel, ROLE_LABEL, STATUS_LABEL } from '@/features/tenants/tenants'
 import { useTenantAuditQuery, useTenantMembersQuery, useTenantQuery } from '@/queries/tenants'
@@ -29,6 +30,7 @@ const tab = ref('members')
 const TABS = [
   { label: 'Members', value: 'members' },
   { label: 'Audit trail', value: 'audit' },
+  { label: 'Plan', value: 'plan' },
 ]
 const memberPage = ref(0)
 const auditPage = ref(0)
@@ -181,6 +183,12 @@ const entryOf = (row: unknown) => (row as { original: AuditEntry }).original
               </template>
             </template>
           </template>
+
+          <TenantPlanPanel
+            v-else-if="item.value === 'plan'"
+            :tenant-id="tenant.data.value!.id"
+            :tenant-name="tenant.data.value!.name"
+          />
 
           <template v-else>
             <LoadError

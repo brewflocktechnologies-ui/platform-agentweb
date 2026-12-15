@@ -3,6 +3,7 @@ import { PSideNav, type SideNavItem } from '@brewflocktechnologies-ui/ui-kit'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ProfileMenu from '@/features/profile/ProfileMenu.vue'
+import { useActiveTenant } from '@/composables/useActiveTenant'
 import { useSessionStore } from '@/stores/session'
 import { useUiStore } from '@/stores/ui'
 
@@ -17,17 +18,27 @@ const emit = defineEmits<{ navigate: [] }>()
 const route = useRoute()
 const ui = useUiStore()
 const session = useSessionStore()
+const tenant = useActiveTenant()
 
 const PAGES: SideNavItem[] = [
   { label: 'AI Agents', to: '/agents', glyph: 'chat' },
   { label: 'Human Agents', to: '/people', glyph: 'people' },
   { label: 'Inbox', to: '/inbox', glyph: 'mail' },
 ]
+// What the person manages in the tenant they work in, by their role there
+const TENANT_PAGES = computed<SideNavItem[]>(() => {
+  if (!tenant.hasTenant.value) return []
+  const pages: SideNavItem[] = []
+  if (tenant.can('member.manage')) pages.push({ label: 'Team', to: '/team', glyph: 'user' })
+  pages.push({ label: 'Organizations', to: '/organizations', glyph: 'people' })
+  pages.push({ label: 'Plan & support', to: '/plan', glyph: 'lock' })
+  return pages
+})
 // Tenants are for platform administrators
 const ADMIN_PAGES: SideNavItem[] = [{ label: 'Tenants', to: '/tenants', glyph: 'people' }]
 
 const items = computed(() =>
-  [...PAGES, ...(session.platformAdmin ? ADMIN_PAGES : [])].map((page) => ({
+  [...PAGES, ...TENANT_PAGES.value, ...(session.platformAdmin ? ADMIN_PAGES : [])].map((page) => ({
     ...page,
     active: route.path === page.to || route.path.startsWith(`${page.to}/`),
   })),

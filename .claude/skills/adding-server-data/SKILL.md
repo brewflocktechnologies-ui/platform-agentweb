@@ -29,6 +29,10 @@ src/features, pages   use the hooks; never import api
 5. The screen handles loading, error and empty (`isPending`, `isError`, then data). Errors use `src/components/LoadError.vue` with a retry.
 6. Tests: the mock in `tests/unit/api.test.ts`; rules without Vue in a plain `.ts` file with its own unit test (`features/inbox/inbox.ts`).
 
+## Tenant data
+
+Data that belongs to a tenant lives in an area under `src/api/areas`: add its method to the area's interface, its call to `create<Area>Http` with `{ tenant: true }` (the client adds `X-Tenant-ID`), its answer to `<area>.mock.ts` through `world.scoped` and `world.require`, its key as `scoped(tenantId, 'area', ...)`, and invalidate `scoped(tenantId, 'area')` after a change. Enable queries only while `useActiveTenant().hasTenant` is true.
+
 ## State rules
 
 - Server data lives in TanStack Query only. Never copy it into Pinia or a `ref` that outlives the component.

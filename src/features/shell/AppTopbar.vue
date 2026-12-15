@@ -3,6 +3,7 @@ import { PPresenceToggle, PThemeToggle, PTopBar } from '@brewflocktechnologies-u
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NotificationsMenu from '@/features/notifications/NotificationsMenu.vue'
+import TenantSwitcher from './TenantSwitcher.vue'
 import { useSessionStore } from '@/stores/session'
 
 const route = useRoute()
@@ -16,6 +17,7 @@ const crumbs = computed(() => [{ label: 'Workspace' }, { label: route.meta.title
       <slot name="start" />
     </template>
     <template #actions>
+      <TenantSwitcher />
       <PPresenceToggle
         :status="session.online ? 'online' : 'offline'"
         @toggle="session.toggleOnline()"

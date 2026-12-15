@@ -15,5 +15,6 @@ declare module 'vue' {
     PagerBar: typeof import('./src/components/PagerBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    TenantGate: typeof import('./src/components/TenantGate.vue')['default']
   }
 }

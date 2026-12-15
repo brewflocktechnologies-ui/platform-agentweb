@@ -49,6 +49,31 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
             meta: { title: 'Human Agents' },
           },
           {
+            path: 'team',
+            component: () => import('./pages/TeamPage.vue'),
+            meta: { title: 'Team' },
+          },
+          {
+            path: 'organizations',
+            component: () => import('./pages/OrganizationsPage.vue'),
+            meta: { title: 'Organizations' },
+          },
+          {
+            path: 'organizations/:id',
+            component: () => import('./pages/OrganizationPage.vue'),
+            meta: { title: 'Organization' },
+          },
+          {
+            path: 'workspaces/:id',
+            component: () => import('./pages/WorkspacePage.vue'),
+            meta: { title: 'Workspace' },
+          },
+          {
+            path: 'plan',
+            component: () => import('./pages/PlanPage.vue'),
+            meta: { title: 'Plan & support' },
+          },
+          {
             path: 'tenants',
             component: () => import('./pages/TenantsPage.vue'),
             meta: { title: 'Tenants', requiresPlatformAdmin: true },

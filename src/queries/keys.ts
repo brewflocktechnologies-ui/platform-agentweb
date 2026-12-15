@@ -1,4 +1,9 @@
+/** Keys of data that belongs to one tenant carry its id, so a cache entry is never read for another tenant. */
+export const scoped = (tenantId: string, ...parts: unknown[]) =>
+  ['tenant', tenantId, ...parts] as const
+
 export const queryKeys = {
+  mine: ['me', 'tenants'] as const,
   agents: ['agents'] as const,
   kpis: ['kpis'] as const,
   people: ['people'] as const,

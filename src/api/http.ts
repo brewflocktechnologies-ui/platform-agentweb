@@ -1,9 +1,12 @@
-import { problemError, xsrfToken } from './bff'
+import { createOrgsHttp } from './areas/orgs'
+import { createPlanHttp } from './areas/plan'
+import { createTeamHttp } from './areas/team'
+import { at, createHttpCore, pageOf, type HttpOptions } from './httpCore'
 import type {
   Api,
   AuditEntry,
+  MyTenant,
   Page,
-  PageRequest,
   Tenant,
   TenantMember,
   TenantQuery,
@@ -11,16 +14,7 @@ import type {
   UserHit,
 } from './types'
 
-export interface HttpOptions {
-  /** The BFF prefix, e.g. `/bff`; calls go to `${bffBase}/api/...`, which the BFF proxies to platform-core. */
-  bffBase: string
-  /** Called when the server answers 401 (the session ended): show the sign-in page. */
-  onUnauthorized: () => void
-  fetcher?: typeof fetch
-}
-
-/** Dates arrive as ISO text; the screens use epoch milliseconds. */
-const at = (value: string | null | undefined): number => (value ? Date.parse(value) : 0)
+export type { HttpOptions } from './httpCore'
 
 interface RawTenant {
   id: string
@@ -31,26 +25,20 @@ interface RawTenant {
   updatedAt: string
 }
 
-const tenantOf = (t: RawTenant): Tenant => ({
+export const tenantOf = (t: RawTenant): Tenant => ({
   ...t,
   createdAt: at(t.createdAt),
   updatedAt: at(t.updatedAt),
 })
 
-const pageOf = <R, T>(raw: Page<R>, map: (item: R) => T): Page<T> => ({
-  ...raw,
-  items: raw.items.map(map),
-})
-
 /**
- * The calls platform-core has an endpoint for today (its contract is docs/openapi.yaml in that repository):
- * the tenant registry. The browser holds no token: the HttpOnly session cookie goes with each call, the BFF adds
- * the bearer token, and writes carry the CSRF header. Everything else the screens ask for stays on the mock.
+ * The calls platform-core has an endpoint for (its contract is docs/openapi.yaml in that repository). The browser
+ * holds no token: the HttpOnly session cookie goes with each call, the BFF adds the bearer token, and writes carry
+ * the CSRF header. Whatever this does not cover stays on the mock.
  */
-export function createHttpApi(
-  options: HttpOptions,
-): Pick<
+type Registry = Pick<
   Api,
+  | 'listMyTenants'
   | 'listTenants'
   | 'getTenant'
   | 'createTenant'
@@ -60,42 +48,21 @@ export function createHttpApi(
   | 'listTenantMembers'
   | 'listTenantAudit'
   | 'searchUsers'
-> {
-  const doFetch = options.fetcher ?? fetch.bind(globalThis)
+>
 
-  async function call<T>(
-    method: string,
-    path: string,
-    init: { body?: unknown; headers?: Record<string, string> } = {},
-  ): Promise<T> {
-    const response = await doFetch(`${options.bffBase}/api${path}`, {
-      method,
-      credentials: 'same-origin',
-      headers: {
-        Accept: 'application/json',
-        ...(method === 'GET' ? {} : { 'X-XSRF-TOKEN': xsrfToken() }),
-        ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...init.headers,
-      },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    })
-    if (response.status === 401) options.onUnauthorized()
-    if (!response.ok) throw await problemError(response)
-    return (await response.json()) as T
-  }
-
-  const query = (params: Record<string, string | number | undefined>) => {
-    const search = new URLSearchParams()
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== '') search.set(key, String(value))
-    }
-    const text = search.toString()
-    return text ? `?${text}` : ''
-  }
-  const paging = ({ page, size }: PageRequest) => query({ page, size })
+export function createHttpApi(options: HttpOptions): Registry & Partial<Api> {
+  const core = createHttpCore(options)
+  const { call, query, paging } = core
   const tenantPath = (id: string) => `/v1/tenants/${encodeURIComponent(id)}`
 
   return {
+    ...createTeamHttp(core),
+    ...createOrgsHttp(core),
+    ...createPlanHttp(core),
+    async listMyTenants() {
+      const raw = await call<{ items: MyTenant[] }>('GET', '/v1/me/tenants?size=100')
+      return raw.items
+    },
     async listTenants({ q, status, page, size }: TenantQuery) {
       const raw = await call<Page<Omit<TenantSummary, 'createdAt'> & { createdAt: string }>>(
         'GET',
