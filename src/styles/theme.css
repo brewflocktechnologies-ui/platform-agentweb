@@ -31,7 +31,7 @@
   --bf-secondary-container: #ffdbca;
   --bf-tertiary-container: #ffdea6;
   --bf-on-tertiary-container: #291800;
-  --bf-surface: #fffbff;
+  --bf-surface: #ffffff;
   --bf-online: #16a34a;
   --bf-shadow-sm: 0 2px 8px rgba(32, 26, 26, 0.05);
   --bf-shadow-md: 0 10px 30px rgba(32, 26, 26, 0.08);
@@ -49,23 +49,23 @@
   --ui-success: #16a34a;
   --ui-warning: #805600;
 
-  --ui-text-dimmed: #857374;
-  --ui-text-muted: #524344;
-  --ui-text-toned: #524344;
-  --ui-text: #201a1a;
-  --ui-text-highlighted: #201a1a;
+  --ui-text-dimmed: #808080;
+  --ui-text-muted: #656565;
+  --ui-text-toned: #656565;
+  --ui-text: #1c1c1c;
+  --ui-text-highlighted: #1c1c1c;
   --ui-text-inverted: #ffffff;
 
   --ui-bg: #ffffff;
-  --ui-bg-muted: #faf0f0;
-  --ui-bg-elevated: #f4eaea;
-  --ui-bg-accented: #eee3e3;
-  --ui-bg-inverted: #201a1a;
+  --ui-bg-muted: #f7f7f7;
+  --ui-bg-elevated: #f0f0f0;
+  --ui-bg-accented: #ebebeb;
+  --ui-bg-inverted: #1c1c1c;
 
-  --ui-border: #d8c2c2;
-  --ui-border-muted: #d8c2c2;
-  --ui-border-accented: #857374;
-  --ui-border-inverted: #201a1a;
+  --ui-border: #ebebeb;
+  --ui-border-muted: #ebebeb;
+  --ui-border-accented: #d6d6d6;
+  --ui-border-inverted: #1c1c1c;
 }
 
 .dark {
@@ -77,7 +77,7 @@
   --bf-secondary-container: #7d2c00;
   --bf-tertiary-container: #614000;
   --bf-on-tertiary-container: #ffdea6;
-  --bf-surface: #141212;
+  --bf-surface: #131314;
   --bf-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
   --bf-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
   --bf-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
@@ -86,21 +86,21 @@
   --ui-error: #ffb4ab;
   --ui-warning: #f7be54;
 
-  --ui-text-dimmed: #a08c8c;
-  --ui-text-muted: #d8c2c2;
-  --ui-text-toned: #d8c2c2;
-  --ui-text: #ede0df;
-  --ui-text-highlighted: #ede0df;
+  --ui-text-dimmed: #9aa0a6;
+  --ui-text-muted: #c4c7c5;
+  --ui-text-toned: #c4c7c5;
+  --ui-text: #e3e3e3;
+  --ui-text-highlighted: #e3e3e3;
   --ui-text-inverted: #680014;
 
-  --ui-bg: #0f0d0d;
-  --ui-bg-muted: #1c1919;
-  --ui-bg-elevated: #201c1c;
-  --ui-bg-accented: #2b2626;
-  --ui-bg-inverted: #ede0df;
+  --ui-bg: #131314;
+  --ui-bg-muted: #1e1f20;
+  --ui-bg-elevated: #282a2c;
+  --ui-bg-accented: #333537;
+  --ui-bg-inverted: #e3e3e3;
 
-  --ui-border: #524344;
-  --ui-border-muted: #524344;
-  --ui-border-accented: #a08c8c;
-  --ui-border-inverted: #ede0df;
+  --ui-border: #3c4043;
+  --ui-border-muted: #3c4043;
+  --ui-border-accented: #5f6368;
+  --ui-border-inverted: #e3e3e3;
 }
