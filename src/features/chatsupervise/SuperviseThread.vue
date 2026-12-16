@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { PBadge, PButton, PChatThread, type ChatMessage } from '@brewflocktechnologies-ui/ui-kit'
+import { PBadge, PButton, type ChatMessage } from '@brewflocktechnologies-ui/ui-kit'
 import { computed, ref } from 'vue'
 import type { ChatConversation, ChatInbox } from '@/api'
-import { useSupervisedMessagesQuery } from '@/queries/chatSupervise'
+import EarlierThread from '@/components/EarlierThread.vue'
+import { useEarlierSupervisedMessages, useSupervisedMessagesQuery } from '@/queries/chatSupervise'
 import CloseDialog from './CloseDialog.vue'
 import { canAct, CLOSE_REASON, inboxName, personName, stateLabel, type NameBook } from './supervise'
 import TransferDialog from './TransferDialog.vue'
@@ -19,6 +20,12 @@ const history = useSupervisedMessagesQuery(
   () => props.workspaceId,
   () => props.conversation.id,
 )
+const earlier = useEarlierSupervisedMessages(() => props.workspaceId)
+// Seqs start at 1, so a first message past it has earlier ones (until the server says there are none).
+const firstSeq = computed(() => history.data.value?.items[0]?.seq ?? 0)
+const hasEarlier = computed(() => firstSeq.value > 1 && earlier.data.value?.hasMore !== false)
+const loadEarlier = () =>
+  earlier.mutate({ conversationId: props.conversation.id, beforeSeq: firstSeq.value })
 const closing = ref(false)
 const moving = ref(false)
 const customer = computed(() => props.conversation.customer?.displayName ?? 'Customer')
@@ -74,10 +81,15 @@ const state = computed(() =>
         />
       </div>
     </header>
-    <PChatThread
+    <EarlierThread
+      :key="conversation.id"
       :messages="thread"
       :state="state"
       :label="`Messages with ${customer}`"
+      :has-earlier="hasEarlier"
+      :loading-earlier="earlier.isPending.value"
+      :failed="earlier.isError.value"
+      @earlier="loadEarlier"
       @retry="history.refetch()"
     />
     <CloseDialog v-if="closing" v-model:open="closing" :workspace-id :conversation />

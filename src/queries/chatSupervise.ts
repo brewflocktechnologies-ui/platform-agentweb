@@ -7,7 +7,9 @@ import {
 } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { api, type ChatLifecycle } from '@/api'
+import type { ChatMessagePage } from '@/api/areas/chatTypes'
 import { useActiveTenant } from '@/composables/useActiveTenant'
+import { lastSeq, mergeMessages } from '@/features/inbox/inbox'
 import { pollEvery } from '@/realtime/useRealtime'
 import { scoped } from './keys'
 
@@ -66,15 +68,45 @@ export function useSupervisedMessagesQuery(
   workspaceId: MaybeRefOrGetter<string>,
   conversationId: MaybeRefOrGetter<string | null>,
 ) {
+  const client = useQueryClient()
   const k = useKey(workspaceId)
+  const messagesKey = k.key(
+    'messages',
+    computed(() => toValue(conversationId)),
+  )
   return useQuery({
-    queryKey: k.key(
-      'messages',
-      computed(() => toValue(conversationId)),
-    ),
-    queryFn: () => api.listSupervisedMessages(toValue(workspaceId), toValue(conversationId)!),
+    queryKey: messagesKey,
+    queryFn: async () => {
+      const key = messagesKey.value
+      const latest = await api.listSupervisedMessages(
+        toValue(workspaceId),
+        toValue(conversationId)!,
+      )
+      // Kept with what was loaded before, unless more than a page arrived since (a gap): then from the latest again.
+      const old = client.getQueryData<ChatMessagePage>(key)?.items ?? []
+      const joins = (latest.items[0]?.seq ?? 0) <= lastSeq(old) + 1
+      return { ...latest, items: joins ? mergeMessages(old, latest.items) : latest.items }
+    },
     enabled: computed(() => k.enabled.value && !!toValue(conversationId)),
-    refetchInterval: () => pollEvery(SUPERVISE_POLL_MS),
+    // Not slowed while live: a message is not pushed to a supervisor, only queue changes are.
+    refetchInterval: SUPERVISE_POLL_MS,
+  })
+}
+
+/** The page of messages before `beforeSeq`, added to the open history's cache. */
+export function useEarlierSupervisedMessages(workspaceId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  const k = useKey(workspaceId)
+  return useMutation({
+    mutationFn: (v: { conversationId: string; beforeSeq: number }) =>
+      api.listSupervisedMessages(toValue(workspaceId), v.conversationId, {
+        beforeSeq: v.beforeSeq,
+      }),
+    onSuccess: (page, v) =>
+      client.setQueryData<ChatMessagePage>(
+        [...k.all(), 'messages', v.conversationId],
+        (old) => old && { ...old, items: mergeMessages(page.items, old.items) },
+      ),
   })
 }
 

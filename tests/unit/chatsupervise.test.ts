@@ -77,6 +77,10 @@ describe('supervising in the mock', () => {
     expect(history.items.map((m) => m.seq)).toEqual(
       [...history.items.map((m) => m.seq)].sort((a, b) => a - b),
     )
+    const before = await api.listSupervisedMessages(WS, first!.id, {
+      beforeSeq: history.items.at(-1)!.seq,
+    })
+    expect(before.items).toEqual(history.items.slice(0, -1))
     expect(await code(api.getSupervisedConversation(WS, 'nope'))).toBe('404 CHAT_NOT_FOUND')
     expect(await code(api.listSupervisedMessages(WS, 'nope'))).toBe('404 CHAT_NOT_FOUND')
   })
@@ -211,6 +215,11 @@ describe('the HTTP calls', () => {
     await c.api.listSupervisedMessages!(W, ID)
     expect(c.sent().url).toBe(
       `/bff/api/v1/chat/workspaces/${W}/conversations/${ID}/messages?limit=100`,
+    )
+    c = client({ items: [], lastMessageSeq: 0, hasMore: false })
+    await c.api.listSupervisedMessages!(W, ID, { beforeSeq: 5 })
+    expect(c.sent().url).toBe(
+      `/bff/api/v1/chat/workspaces/${W}/conversations/${ID}/messages?beforeSeq=5&limit=100`,
     )
     c = client({ items: [{ userId: 'u' }] })
     expect(await c.api.listSupervisedAgents!(W)).toEqual([{ userId: 'u' }])

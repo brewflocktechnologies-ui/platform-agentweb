@@ -1,4 +1,5 @@
 import { at, type HttpCore } from '../httpCore'
+import { MESSAGE_LIMIT } from './chatWork'
 import type {
   ChatAgent,
   ChatCloseReason,
@@ -33,8 +34,15 @@ export interface ChatSuperviseApi {
   ): Promise<SupervisedConversationPage>
   /** 404 CHAT_NOT_FOUND. */
   getSupervisedConversation(workspaceId: string, id: string): Promise<ChatConversation>
-  /** The history, ascending; a supervisor may read any conversation of the workspace. */
-  listSupervisedMessages(workspaceId: string, id: string): Promise<ChatMessagePage>
+  /**
+   * The history, ascending; a supervisor may read any conversation of the workspace. The latest page, or with
+   * `beforeSeq` the one before it; `hasMore` says there are earlier ones.
+   */
+  listSupervisedMessages(
+    workspaceId: string,
+    id: string,
+    options?: { beforeSeq?: number },
+  ): Promise<ChatMessagePage>
   /** Closing a closed conversation changes nothing. */
   superviseClose(workspaceId: string, id: string): Promise<ChatConversation>
   /** Queues it in another ACTIVE inbox: 422 CHAT_INBOX_NOT_AVAILABLE, 409 CHAT_CONVERSATION_CLOSED. */
@@ -86,10 +94,10 @@ export function createChatSuperviseHttp({ call, query }: HttpCore): ChatSupervis
     async getSupervisedConversation(ws, id) {
       return conversationOf(await call<RawConversation>('GET', one(ws, id), { tenant: true }))
     },
-    async listSupervisedMessages(ws, id) {
+    async listSupervisedMessages(ws, id, options = {}) {
       const raw = await call<{ items: RawMessage[]; lastMessageSeq: number; hasMore: boolean }>(
         'GET',
-        `${one(ws, id)}/messages${query({ limit: 100 })}`,
+        `${one(ws, id)}/messages${query({ ...options, limit: MESSAGE_LIMIT })}`,
         { tenant: true },
       )
       return { ...raw, items: raw.items.map((m) => ({ ...m, createdAt: at(m.createdAt) })) }

@@ -2,7 +2,6 @@
 import {
   PAlert,
   PButton,
-  PChatThread,
   PHandoffNotice,
   PReplyBox,
   announce,
@@ -11,12 +10,14 @@ import {
 } from '@brewflocktechnologies-ui/ui-kit'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { ChatConversation, ChatInbox } from '@/api/areas/chatTypes'
+import EarlierThread from '@/components/EarlierThread.vue'
 import CloseDialog from '@/features/chatwork/CloseDialog.vue'
 import TransferDialog from '@/features/chatwork/TransferDialog.vue'
 import { useVisible } from '@/features/chatwork/useVisible'
 import { chatError } from '@/features/chat/chatErrors'
 import { useReceived } from '@/composables/useDeliveredCursor'
 import {
+  useEarlierMessages,
   useMessagesQuery,
   useSendMessage,
   useSendTyping,
@@ -45,6 +46,12 @@ const messages = useMessagesQuery(
   open,
 )
 const send = useSendMessage(() => props.workspaceId)
+const earlier = useEarlierMessages(() => props.workspaceId)
+// Seqs start at 1, so a first message past it has earlier ones (until the server says there are none).
+const firstSeq = computed(() => messages.data.value?.[0]?.seq ?? 0)
+const hasEarlier = computed(() => firstSeq.value > 1 && earlier.data.value?.hasMore !== false)
+const loadEarlier = () =>
+  earlier.mutate({ conversationId: props.conversation.id, beforeSeq: firstSeq.value })
 const setCursor = useSetReadCursor(() => props.workspaceId)
 
 // Ticks only on the caller's own messages, from the customer's cursors in the conversation.
@@ -182,12 +189,16 @@ const transferring = ref(false)
       </template>
     </header>
     <div class="thread-body">
-      <PChatThread
+      <EarlierThread
         :key="conversation.id"
         :messages="thread"
         :state="messages.isError.value ? 'error' : messages.isPending.value ? 'loading' : 'ready'"
         :typing="showTyping ? name : false"
         label="Messages"
+        :has-earlier="hasEarlier"
+        :loading-earlier="earlier.isPending.value"
+        :failed="earlier.isError.value"
+        @earlier="loadEarlier"
         @retry="messages.refetch()"
       />
     </div>

@@ -1,3 +1,4 @@
+import { endPresence } from '@/queries/presence'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { api, type User } from '@/api'
@@ -63,7 +64,12 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   async function signOut() {
-    if (bffConfigured) await bff.logout().catch(() => undefined)
+    // The request leaves at once; only a real BFF session has to be kept open until it is answered
+    const ending = endPresence()
+    if (bffConfigured) {
+      await ending.catch(() => undefined)
+      await bff.logout().catch(() => undefined)
+    }
     expire()
   }
 

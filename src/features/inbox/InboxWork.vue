@@ -11,11 +11,9 @@ import { useRoute, useRouter } from 'vue-router'
 import LoadError from '@/components/LoadError.vue'
 import { useIsNarrow } from '@/composables/useIsNarrow'
 import AgentStatus from '@/features/chatwork/AgentStatus.vue'
-import OfferCards from '@/features/chatwork/OfferCards.vue'
 import WaitingPanel from '@/features/chatwork/WaitingPanel.vue'
 import {
   isNotEnrolled,
-  useAgentHeartbeat,
   useConversationQuery,
   useInboxesQuery,
   useMyAgentQuery,
@@ -40,7 +38,6 @@ const agent = useMyAgentQuery(ws)
 const notEnrolled = computed(() => isNotEnrolled(agent.error.value))
 const enrolled = computed(() => !!agent.data.value)
 const meId = computed(() => agent.data.value?.userId ?? '')
-useAgentHeartbeat(enrolled)
 useRealtime(enrolled)
 
 const offers = useOffersQuery(ws, enrolled)
@@ -160,7 +157,6 @@ const firstLoadFailed = computed(
       <div class="inbox-bar">
         <AgentStatus :workspace-id="workspaceId" :agent="agent.data.value" />
       </div>
-      <OfferCards :workspace-id="workspaceId" :offers="offers.data.value ?? []" />
       <div v-if="!loaded" class="inbox-loading" role="status">
         <span class="sr-only">Loading your conversations</span>
         <PSkeleton v-for="n in 3" :key="n" class="h-20 w-full" />

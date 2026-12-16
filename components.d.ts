@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    EarlierThread: typeof import('./src/components/EarlierThread.vue')['default']
     LoadError: typeof import('./src/components/LoadError.vue')['default']
     PagerBar: typeof import('./src/components/PagerBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

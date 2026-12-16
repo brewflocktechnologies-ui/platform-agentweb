@@ -2,7 +2,12 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatContext } from '@/composables/useChatContext'
 import { useReceived } from '@/composables/useDeliveredCursor'
-import { useMyAgentQuery, useMyConversationsQuery, useOffersQuery } from '@/queries/chatWork'
+import {
+  useAgentHeartbeat,
+  useMyAgentQuery,
+  useMyConversationsQuery,
+  useOffersQuery,
+} from '@/queries/chatWork'
 import { useRealtime } from '@/realtime/useRealtime'
 import { useSoundStore } from '@/stores/sound'
 import {
@@ -17,7 +22,8 @@ import { chime, unlockAudioOnGesture } from '@/utils/chime'
 export const chatAlertCount = ref(0)
 
 /**
- * Chat alerts for every page, mounted once by the shell: the count for the Inbox entry and the tab title, the chime,
+ * The agent's chat on every page, mounted once by the shell: the heartbeat that lets the server offer chats (also from
+ * a hidden tab), the offers the shell shows, the count for the Inbox entry and the tab title, the chime,
  * and the delivered cursor for messages that arrive while another page is open. It does nothing without a tenant,
  * a workspace, human chat in the plan, the `chat.agent` permission and an enrolled agent (404 is "no alerts").
  * It reuses the Inbox queries and the one shared live connection.
@@ -39,6 +45,16 @@ export function useChatAlerts() {
   const agent = useMyAgentQuery(wsId)
   const enrolled = computed(() => !!agent.data.value)
   useRealtime(enrolled)
+  // Offers come from every workspace of the tenant: once enrolled, selecting another workspace keeps the heartbeat
+  const enrolledIn = ref<string | null>(null)
+  watch(
+    enrolled,
+    (on) => {
+      if (on) enrolledIn.value = chat.tenant.id.value
+    },
+    { immediate: true },
+  )
+  useAgentHeartbeat(() => !!enrolledIn.value && enrolledIn.value === chat.tenant.id.value)
   const offers = useOffersQuery(wsId, enrolled)
   const mine = useMyConversationsQuery(wsId, enrolled)
   const received = useReceived(wsId)
@@ -102,5 +118,5 @@ export function useChatAlerts() {
     chatAlertCount.value = 0
     document.title = titleWithCount(document.title, 0)
   })
-  return { count }
+  return { count, workspaceId: wsId, offers: computed(() => offers.data.value ?? []) }
 }

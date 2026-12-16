@@ -155,6 +155,17 @@ describe('the connection', () => {
   })
 })
 
+describe('refetching on the live state', () => {
+  it('asks again when the socket (re)subscribes to live and when it leaves live', async () => {
+    const { liveChanged } = await import('@/realtime/useRealtime')
+    expect(liveChanged('connecting', 'live')).toBe(true)
+    expect(liveChanged('down', 'live')).toBe(true)
+    expect(liveChanged('live', 'down')).toBe(true)
+    expect(liveChanged('off', 'connecting')).toBe(false)
+    expect(liveChanged('live', 'live')).toBe(false)
+  })
+})
+
 describe('polling while live', () => {
   it('asks rarely while events arrive and as usual when they do not', async () => {
     const { pollEvery, SAFETY_POLL_MS } = await import('@/realtime/useRealtime')

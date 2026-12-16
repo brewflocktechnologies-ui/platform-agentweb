@@ -16,7 +16,6 @@ import {
   useSupervisedInboxesQuery,
   useUserNamesQuery,
 } from '@/queries/chatSupervise'
-import { useRealtime } from '@/realtime/useRealtime'
 import { chatError } from '../chat/chatErrors'
 import { inboxName, stateLabel } from './supervise'
 import SuperviseThread from './SuperviseThread.vue'
@@ -25,7 +24,6 @@ const props = defineProps<{ workspaceId: string }>()
 
 const lifecycle = ref<ChatLifecycle>('OPEN')
 const inboxId = ref('all')
-useRealtime()
 const selectedId = ref<string | null>(null)
 
 const inboxes = useSupervisedInboxesQuery(() => props.workspaceId)
