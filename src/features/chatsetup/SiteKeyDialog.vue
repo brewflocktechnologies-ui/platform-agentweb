@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PButton, PFormDialog, announce, usePlatformToast } from '@brewflocktechnologies-ui/ui-kit'
-import { computed } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import type { ChatSite } from '@/api'
 import { embedSnippet } from './chatsetup'
 
@@ -9,9 +9,19 @@ const open = defineModel<boolean>('open', { required: true })
 const { notify } = usePlatformToast()
 const snippet = computed(() => embedSnippet(props.site.publicKey))
 
-async function copy(text: string, what: string) {
+// Which of the two copy buttons says "Copied" right now, for two seconds
+const copied = ref<'key' | 'snippet' | null>(null)
+let timer: ReturnType<typeof setTimeout> | undefined
+onScopeDispose(() => clearTimeout(timer))
+
+async function copy(which: 'key' | 'snippet') {
+  const [text, what] =
+    which === 'key' ? [props.site.publicKey, 'Widget key'] : [snippet.value, 'Snippet']
   try {
     await navigator.clipboard.writeText(text)
+    copied.value = which
+    clearTimeout(timer)
+    timer = setTimeout(() => (copied.value = null), 2000)
     announce(`${what} copied`)
   } catch {
     notify({ title: 'Not copied', description: 'Select the text and copy it yourself.' })
@@ -27,48 +37,68 @@ async function copy(text: string, what: string) {
     submit-label="Done"
     @submit="open = false"
   >
-    <p class="site-key">
-      <code data-testid="widget-key">{{ site.publicKey }}</code>
-      <PButton
-        color="neutral"
-        variant="outline"
-        label="Copy key"
-        @click="copy(site.publicKey, 'Widget key')"
-      />
-    </p>
-    <p class="site-note">
-      Put this tag on the pages that may show the chat. Each page's origin must be one of the site's
-      allowed origins. The widget and API addresses come from this app's settings (see
-      .env.example).
-    </p>
-    <pre class="site-snippet" tabindex="0" aria-label="Embed snippet">{{ snippet }}</pre>
-    <PButton
-      color="neutral"
-      variant="outline"
-      label="Copy snippet"
-      @click="copy(snippet, 'Snippet')"
-    />
+    <div class="site-block">
+      <div class="site-head">
+        <span class="site-label">Widget key</span>
+        <PButton
+          color="neutral"
+          variant="outline"
+          :label="copied === 'key' ? '✓ Copied' : 'Copy key'"
+          @click="copy('key')"
+        />
+      </div>
+      <code class="site-code" data-testid="widget-key">{{ site.publicKey }}</code>
+    </div>
+    <div class="site-block">
+      <div class="site-head">
+        <span class="site-label">Embed snippet</span>
+        <PButton
+          color="neutral"
+          variant="outline"
+          :label="copied === 'snippet' ? '✓ Copied' : 'Copy snippet'"
+          @click="copy('snippet')"
+        />
+      </div>
+      <pre class="site-code site-snippet" tabindex="0" aria-label="Embed snippet">{{
+        snippet
+      }}</pre>
+      <p class="site-note">
+        Put this tag on the pages that may show the chat. Each page's origin must be one of the
+        site's allowed origins.
+      </p>
+    </div>
   </PFormDialog>
 </template>
 
 <style scoped>
-.site-key {
+.site-block {
+  margin-bottom: 1rem;
+}
+.site-head {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  margin: 0 0 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.site-label {
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.site-code {
+  display: block;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--ui-bg-muted);
+  font-size: 0.85em;
+  /* wrap long lines: nothing scrolls sideways */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .site-note {
-  margin: 0 0 0.5rem;
+  margin: 0.5rem 0 0;
   color: var(--ui-text-muted);
   font-size: 0.85em;
-}
-.site-snippet {
-  margin: 0 0 0.75rem;
-  padding: 0.75rem;
-  overflow-x: auto;
-  border: 1px solid var(--ui-border);
-  border-radius: 0.5rem;
-  font-size: 0.8em;
 }
 </style>
