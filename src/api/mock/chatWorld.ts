@@ -19,6 +19,13 @@ export interface ChatState {
   messages: Map<string, ChatMessage[]>
   assignments: ChatAssignment[]
   queue: ChatQueueEntry[]
+  /** What the agent's browser reported, so tests can see it (the real server keeps cursors and publishes events). */
+  calls: {
+    typing: Array<{ conversationId: string; typing: boolean }>
+    delivered: Array<{ conversationId: string; seq: number }>
+  }
+  /** The signed-in agent's own delivered cursor per conversation. */
+  delivered: Map<string, number>
 }
 
 /**
@@ -91,6 +98,8 @@ export function chatState(env: MockEnv, world: MockWorld, workspaceId: string): 
       closedAt: lifecycle === 'CLOSED' ? ago(minutes) : null,
       closeReason: lifecycle === 'CLOSED' ? 'AGENT_CLOSED' : null,
       myLastReadSeq: 0,
+      peerLastReadSeq: 0,
+      peerLastDeliveredSeq: 0,
       version: 1,
       customer: { contactId: env.nextId('contact'), displayName: customer },
       assignedAgentUserId: assigned,
@@ -212,6 +221,8 @@ export function chatState(env: MockEnv, world: MockWorld, workspaceId: string): 
         assignment(offered, 'OFFERED', offeredEntry.id),
       ],
       queue: [offeredEntry, entry(queued)],
+      calls: { typing: [], delivered: [] },
+      delivered: new Map(),
     }
   })
 }

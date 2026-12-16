@@ -20,12 +20,12 @@ test('opens a conversation', async ({ page }) => {
   await page.goBack()
   await expect(page).toHaveURL(first)
   await expect(page.getByRole('heading', { name: 'Vera Visitor' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Messages' })).toContainText('password is wrong')
+  await expect(page.getByRole('log', { name: 'Messages' })).toContainText('password is wrong')
 })
 
 test('sends a reply with Enter and sees the customer answer', async ({ page }) => {
   const box = page.getByRole('textbox', { name: 'Reply to Vera Visitor' })
-  const messages = page.locator('[data-part="message"]')
+  const messages = page.locator('[data-author]')
   await expect(messages).toHaveCount(3)
 
   await box.press('Enter')
@@ -50,7 +50,7 @@ test('accepts an offer, then transfers a chat and closes another', async ({ page
   await page.getByRole('button', { name: 'Accept chat from Omar Customer' }).click()
   await expect(page.getByRole('heading', { name: 'Omar Customer' })).toBeVisible()
   await expect(offer).toBeHidden()
-  await expect(page.getByRole('region', { name: 'Messages' })).toContainText('refund')
+  await expect(page.getByRole('log', { name: 'Messages' })).toContainText('refund')
 
   await page.getByRole('button', { name: 'Close chat' }).click()
   const close = page.getByRole('dialog', { name: 'Close chat' })
@@ -81,7 +81,7 @@ test('claims a waiting conversation', async ({ page }) => {
   await page.getByRole('link', { name: /Tess Prospect/ }).click()
   await page.getByRole('button', { name: 'Claim this conversation' }).click()
   await expect(page.getByRole('heading', { name: 'Tess Prospect' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Messages' })).toContainText('export my data')
+  await expect(page.getByRole('log', { name: 'Messages' })).toContainText('export my data')
 })
 
 test('filters, searches and sorts the list', async ({ page }) => {

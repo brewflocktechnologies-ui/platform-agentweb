@@ -2,6 +2,7 @@
 import { PNavDrawer, PWorkspaceLayout } from '@brewflocktechnologies-ui/ui-kit'
 import { ref, watch } from 'vue'
 import { useActiveTenant } from '@/composables/useActiveTenant'
+import { useChatAlerts } from '@/composables/useChatAlerts'
 import { useTenantStore } from '@/stores/tenant'
 import { RouterView, useRoute } from 'vue-router'
 import { useIsNarrow } from '@/composables/useIsNarrow'
@@ -21,6 +22,9 @@ watch(
   (list) => list.length > 0 && tenantStore.ensure(list.map((t) => t.tenantId)),
   { immediate: true },
 )
+
+// New-chat alerts (Inbox bubble, tab title, chime) for every page, mounted once here
+useChatAlerts()
 
 const menuOpen = ref(false)
 watch([() => route.path, narrow], () => (menuOpen.value = false))

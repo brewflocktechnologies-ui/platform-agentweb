@@ -52,6 +52,9 @@ export interface ChatConversation {
   closeReason: ChatCloseReason | null
   /** The last message the signed-in agent has read. */
   myLastReadSeq: number
+  /** The customer's cursors (the other side): the highest message they have read / received. 0 when none. */
+  peerLastReadSeq: number
+  peerLastDeliveredSeq: number
   version: number
   customer: { contactId: string; displayName: string } | null
   assignedAgentUserId: string | null

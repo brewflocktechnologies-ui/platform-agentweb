@@ -152,3 +152,19 @@ const TO_PRESENCE = {
 export const presenceOf = (status: keyof typeof TO_PRESENCE): PresenceShown => TO_PRESENCE[status]
 export const statusOf = (presence: PresenceShown) =>
   (({ online: 'AVAILABLE', busy: 'BUSY', away: 'AWAY', offline: 'OFFLINE' }) as const)[presence]
+
+/** The ticks of a message the agent sent, from the customer's cursors: sent, delivered (2 ticks) or seen (read). */
+export type ReceiptStatus = 'sent' | 'delivered' | 'read'
+export function receiptStatus(
+  seq: number,
+  peer: Pick<ChatConversation, 'peerLastReadSeq' | 'peerLastDeliveredSeq'>,
+): ReceiptStatus {
+  if (seq <= peer.peerLastReadSeq) return 'read'
+  // A read message was delivered, whatever the delivered cursor says.
+  if (seq <= peer.peerLastDeliveredSeq) return 'delivered'
+  return 'sent'
+}
+
+/** The highest seq of a customer message in the list: what the dashboard has received from the customer. */
+export const highestCustomerSeq = (messages: ChatMessage[]): number =>
+  messages.reduce((top, m) => (m.senderType === 'CUSTOMER' && m.seq > top ? m.seq : top), 0)

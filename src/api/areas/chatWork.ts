@@ -56,6 +56,14 @@ export interface ChatWorkApi {
   ): Promise<ChatMessage>
   /** Moves forward only; 422 CHAT_CURSOR_OUT_OF_RANGE beyond the last message. */
   setReadCursor(workspaceId: string, conversationId: string, lastReadSeq: number): Promise<void>
+  /** What this dashboard has received. Moves forward only; 422 CHAT_CURSOR_OUT_OF_RANGE beyond the last message. */
+  setDeliveredCursor(
+    workspaceId: string,
+    conversationId: string,
+    lastDeliveredSeq: number,
+  ): Promise<{ conversationId: string; lastDeliveredSeq: number }>
+  /** The agent is (not) typing: ephemeral. 403 CHAT_NOT_ASSIGNED unless assigned; the server answers 204. */
+  sendTyping(workspaceId: string, conversationId: string, typing: boolean): Promise<void>
   closeConversation(workspaceId: string, conversationId: string): Promise<ChatConversation>
   /** Queues it in another inbox of the workspace; 422 CHAT_INBOX_NOT_AVAILABLE. */
   transferConversation(
@@ -70,7 +78,11 @@ export const MESSAGE_LIMIT = 100
 
 type Dated<T, K extends keyof T> = Omit<T, K> & { [P in K]: string | null }
 
-type RawConversation = Dated<ChatConversation, 'lastMessageAt' | 'createdAt' | 'closedAt'>
+type RawConversation = Omit<
+  Dated<ChatConversation, 'lastMessageAt' | 'createdAt' | 'closedAt'>,
+  'peerLastReadSeq' | 'peerLastDeliveredSeq'
+> &
+  Partial<Pick<ChatConversation, 'peerLastReadSeq' | 'peerLastDeliveredSeq'>>
 type RawMessage = Omit<ChatMessage, 'createdAt'> & { createdAt: string }
 type RawQueueEntry = Omit<ChatQueueEntry, 'queuedAt'> & { queuedAt: string }
 type RawAssignment = Dated<
@@ -83,6 +95,8 @@ const orNull = (value: string | null | undefined) => (value ? at(value) : null)
 const conversationOf = (c: RawConversation): ChatConversation => ({
   ...c,
   subject: c.subject ?? null,
+  peerLastReadSeq: c.peerLastReadSeq ?? 0,
+  peerLastDeliveredSeq: c.peerLastDeliveredSeq ?? 0,
   customer: c.customer ?? null,
   assignedAgentUserId: c.assignedAgentUserId ?? null,
   closeReason: c.closeReason ?? null,
@@ -211,6 +225,22 @@ export function createChatWorkHttp({ call, query }: HttpCore): ChatWorkApi {
       await call('PUT', `${conversation(workspaceId, id)}/read-cursor`, {
         tenant: true,
         body: { lastReadSeq },
+      })
+    },
+    setDeliveredCursor: (workspaceId, id, lastDeliveredSeq) =>
+      call<{ conversationId: string; lastDeliveredSeq: number }>(
+        'PUT',
+        `${conversation(workspaceId, id)}/delivered-cursor`,
+        { tenant: true, body: { lastDeliveredSeq } },
+      ),
+    async sendTyping(workspaceId, id, typing) {
+      // The server answers 204 with no body and the shared client always reads JSON, so that read fails after the
+      // call went through (as with endSession): only that failure is dropped; a refusal still throws.
+      await call('POST', `${conversation(workspaceId, id)}/typing`, {
+        tenant: true,
+        body: { typing },
+      }).catch((e: unknown) => {
+        if (!(e instanceof SyntaxError)) throw e
       })
     },
     async closeConversation(workspaceId, id) {

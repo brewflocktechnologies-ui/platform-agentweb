@@ -7,6 +7,10 @@ export interface RealtimeEvent {
   messageId?: string
   inboxId?: string
   assignmentId?: string
+  /** `receipt.updated`: which cursor of the customer moved. */
+  kind?: 'read' | 'delivered'
+  /** `typing`: started or stopped. */
+  typing?: boolean
 }
 
 const text = (v: unknown): string | undefined =>
@@ -19,14 +23,22 @@ export function parseEvent(data: unknown): RealtimeEvent | null {
   const eventId = text(d.eventId)
   const type = text(d.type)
   if (!eventId || !type || !/^[a-z.]+$/.test(type)) return null
+  // The extra fields are checked strictly: a value of the wrong kind drops the whole event.
+  if (d.kind !== undefined && d.kind !== 'read' && d.kind !== 'delivered') return null
+  if (d.typing !== undefined && typeof d.typing !== 'boolean') return null
+  const conversationId = text(d.conversationId)
+  if (type === 'typing' && (!conversationId || d.typing === undefined)) return null
+  if (type === 'receipt.updated' && (!conversationId || d.kind === undefined)) return null
   return {
     eventId,
     type,
-    conversationId: text(d.conversationId),
+    conversationId,
     seq: typeof d.seq === 'number' && Number.isFinite(d.seq) ? d.seq : undefined,
     messageId: text(d.messageId),
     inboxId: text(d.inboxId),
     assignmentId: text(d.assignmentId),
+    kind: d.kind,
+    typing: d.typing,
   }
 }
 

@@ -3,6 +3,7 @@ import { PPresenceToggle, PThemeToggle, PTopBar } from '@brewflocktechnologies-u
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NotificationsMenu from '@/features/notifications/NotificationsMenu.vue'
+import ChatSoundToggle from './ChatSoundToggle.vue'
 import TenantSwitcher from './TenantSwitcher.vue'
 import { useSessionStore } from '@/stores/session'
 
@@ -22,6 +23,7 @@ const crumbs = computed(() => [{ label: 'Workspace' }, { label: route.meta.title
         :status="session.online ? 'online' : 'offline'"
         @toggle="session.toggleOnline()"
       />
+      <ChatSoundToggle />
       <PThemeToggle />
       <NotificationsMenu />
     </template>

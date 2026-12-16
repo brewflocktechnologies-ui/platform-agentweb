@@ -4,6 +4,7 @@ import { api, ApiError } from '@/api'
 import { useActiveTenant } from '@/composables/useActiveTenant'
 import { scoped } from '@/queries/keys'
 import { createRealtime, socketTransport, type RealtimeState } from './connection'
+import { clearTyping, setTyping } from './typing'
 
 const state = ref<RealtimeState>('off')
 /** True while events are arriving: the screens then ask less often (the events say when to ask). */
@@ -41,7 +42,16 @@ function open(tenantId: string, queryClient: QueryClient): Entry {
       // Timers set while live wait 30 s: ask once now so they are set again at the usual pace.
       if (wasLive && s !== 'live') refresh()
     },
-    onEvent: () => {
+    onEvent: (event) => {
+      // Typing is ephemeral: it goes to its own small store and never refreshes a query.
+      if (event.type === 'typing') {
+        if (event.conversationId && event.typing !== undefined)
+          setTyping(event.conversationId, event.typing)
+        return
+      }
+      // A message ends "is typing". (The event does not say who wrote it: the agent's own also clears it.)
+      if (event.type === 'message.created' && event.conversationId)
+        clearTyping(event.conversationId)
       // Events only say that something changed: the answer is asked from REST, once per burst.
       if (burst) return
       burst = setTimeout(() => {

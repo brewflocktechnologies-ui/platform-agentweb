@@ -247,3 +247,22 @@ export function useSetReadCursor(workspaceId: Id) {
     onSuccess: () => client.invalidateQueries({ queryKey: key('conversations') }),
   })
 }
+
+/**
+ * Tells the server what this dashboard has received. Nothing in the cache changes (the server publishes the receipt to
+ * the customer), so there is no mutation state: a failure is dropped, the next message sends it again.
+ */
+export function useDeliveredCursor(workspaceId: Id) {
+  const { ws } = useScope(workspaceId)
+  return (conversationId: string, seq: number) => {
+    if (ws.value) void api.setDeliveredCursor(ws.value, conversationId, seq).catch(() => undefined)
+  }
+}
+
+/** The agent's own typing: ephemeral and best effort, nothing is cached. */
+export function useSendTyping(workspaceId: Id) {
+  const { ws } = useScope(workspaceId)
+  return (conversationId: string, typing: boolean) => {
+    if (ws.value) void api.sendTyping(ws.value, conversationId, typing).catch(() => undefined)
+  }
+}

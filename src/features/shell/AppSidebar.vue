@@ -4,10 +4,12 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ProfileMenu from '@/features/profile/ProfileMenu.vue'
 import { useActiveTenant } from '@/composables/useActiveTenant'
+import { chatAlertCount } from '@/composables/useChatAlerts'
+import { badgeText, inboxLabel, newText } from '@/utils/chatAlerts'
 import { useSessionStore } from '@/stores/session'
 import { useUiStore } from '@/stores/ui'
 
-defineProps<{
+const props = defineProps<{
   /** Icons only. */
   collapsed: boolean
   /** Shown inside the small-screen drawer, where it closes instead of collapsing. */
@@ -42,11 +44,30 @@ const TENANT_PAGES = computed<SideNavItem[]>(() => {
 // Tenants are for platform administrators
 const ADMIN_PAGES: SideNavItem[] = [{ label: 'Tenants', to: '/tenants', glyph: 'people' }]
 
+// The kit's PSideNav hands each item to Nuxt UI's navigation menu, which draws `badge` after the label. The kit does
+// not type or style it, and hides it with the label when the sidebar shows icons only (see controls.css).
 const items = computed(() =>
-  [...PAGES, ...TENANT_PAGES.value, ...(session.platformAdmin ? ADMIN_PAGES : [])].map((page) => ({
-    ...page,
-    active: route.path === page.to || route.path.startsWith(`${page.to}/`),
-  })),
+  [...PAGES, ...TENANT_PAGES.value, ...(session.platformAdmin ? ADMIN_PAGES : [])].map((page) => {
+    const n = page.to === '/inbox' ? chatAlertCount.value : 0
+    return {
+      ...page,
+      // Collapsed, the kit uses the label as the link's name and tooltip, so the count goes into it.
+      label: page.to === '/inbox' && props.collapsed ? inboxLabel(n) : page.label,
+      active: route.path === page.to || route.path.startsWith(`${page.to}/`),
+      ...(n > 0
+        ? {
+            badge: {
+              label: badgeText(n),
+              role: 'img',
+              'aria-label': newText(n),
+              'data-part': 'nav-badge',
+              color: 'primary',
+              variant: 'solid',
+            },
+          }
+        : {}),
+    }
+  }),
 )
 </script>
 

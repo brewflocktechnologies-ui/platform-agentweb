@@ -7,6 +7,39 @@ import { LOCAL_ENDPOINT, publishLocal } from '../mock/localBus'
 
 /** The demo customer answers this long after the agent's first reply in "Cannot sign in". */
 export const CUSTOMER_REPLY_MS = 3_000
+/** Before that, the customer's page receives the reply, reads it and starts typing. */
+export const CUSTOMER_DELIVERED_MS = 1_000
+export const CUSTOMER_READ_MS = 1_600
+export const CUSTOMER_TYPING_MS = 1_800
+
+/** The customer's side of a message: its page received it (`delivered`) or showed it (`read`). For the demo and tests. */
+export function customerReceipt(
+  env: MockEnv,
+  world: MockWorld,
+  workspaceId: string,
+  conversationId: string,
+  kind: 'read' | 'delivered',
+  seq: number,
+): void {
+  const c = chatState(env, world, workspaceId).conversations.find((x) => x.id === conversationId)
+  if (!c) return
+  const next = Math.min(seq, c.lastMessageSeq)
+  if (kind === 'read') c.peerLastReadSeq = Math.max(c.peerLastReadSeq, next)
+  c.peerLastDeliveredSeq = Math.max(c.peerLastDeliveredSeq, next)
+  c.version++
+  publishLocal({
+    eventId: env.nextId('evt'),
+    type: 'receipt.updated',
+    conversationId,
+    seq: next,
+    kind,
+  })
+}
+
+/** The demo customer starts or stops typing. */
+export function customerTyping(env: MockEnv, conversationId: string, typing: boolean): void {
+  publishLocal({ eventId: env.nextId('evt'), type: 'typing', conversationId, typing })
+}
 const LEASE_MS = 45_000
 
 const refuse = (status: number, message: string, code: string) =>
@@ -125,8 +158,8 @@ export function createChatWorkMock(env: MockEnv, world: MockWorld): ChatWorkApi 
       return env.reply(agent)
     },
     // The mock has no server: its pass points at the in-page bus that customerSays publishes to.
+    // (The real call knows the agent from the token alone; the mock has no workspace here, so it always answers.)
     async getRealtimeToken() {
-      agentOf(ws(workspaceFor()))
       return env.reply({
         token: 'mock',
         expiresAt: env.now() + 300_000,
@@ -306,9 +339,21 @@ export function createChatWorkMock(env: MockEnv, world: MockWorld): ChatWorkApi 
       // The demo customer of "Cannot sign in" answers once, a few seconds after the first reply.
       if (c.subject === 'Cannot sign in' && !replied.has(id)) {
         replied.add(id)
+        const open = () => c.lifecycle === 'OPEN'
+        const seq = message.seq
+        setTimeout(
+          () => open() && customerReceipt(env, world, workspaceId, id, 'delivered', seq),
+          CUSTOMER_DELIVERED_MS,
+        )
+        setTimeout(
+          () => open() && customerReceipt(env, world, workspaceId, id, 'read', seq),
+          CUSTOMER_READ_MS,
+        )
+        setTimeout(() => open() && customerTyping(env, id, true), CUSTOMER_TYPING_MS)
         setTimeout(() => {
-          if (c.lifecycle === 'OPEN')
-            customerSays(env, world, workspaceId, id, 'That worked, thank you!')
+          if (!open()) return
+          customerTyping(env, id, false)
+          customerSays(env, world, workspaceId, id, 'That worked, thank you!')
         }, CUSTOMER_REPLY_MS)
       }
       return env.reply(message)
@@ -319,6 +364,23 @@ export function createChatWorkMock(env: MockEnv, world: MockWorld): ChatWorkApi 
         throw refuse(422, 'There is no such message yet.', 'CHAT_CURSOR_OUT_OF_RANGE')
       }
       c.myLastReadSeq = Math.max(c.myLastReadSeq, lastReadSeq)
+      return env.reply(undefined)
+    },
+    async setDeliveredCursor(workspaceId, id, lastDeliveredSeq) {
+      const state = ws(workspaceId)
+      const c = conversationOf(state, id)
+      if (lastDeliveredSeq > c.lastMessageSeq || lastDeliveredSeq < 0) {
+        throw refuse(422, 'There is no such message yet.', 'CHAT_CURSOR_OUT_OF_RANGE')
+      }
+      const seq = Math.max(state.delivered.get(id) ?? 0, lastDeliveredSeq)
+      state.delivered.set(id, seq)
+      state.calls.delivered.push({ conversationId: id, seq: lastDeliveredSeq })
+      return env.reply({ conversationId: id, lastDeliveredSeq: seq })
+    },
+    async sendTyping(workspaceId, id, typing) {
+      const state = ws(workspaceId)
+      mineOf(state, id)
+      state.calls.typing.push({ conversationId: id, typing })
       return env.reply(undefined)
     },
     async closeConversation(workspaceId, id) {

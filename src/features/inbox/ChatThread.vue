@@ -2,21 +2,29 @@
 import {
   PAlert,
   PButton,
-  PConversationPanel,
+  PChatThread,
   PHandoffNotice,
   PReplyBox,
   announce,
   usePlatformToast,
-  type PanelMessage,
+  type ChatMessage as ThreadMessage,
 } from '@brewflocktechnologies-ui/ui-kit'
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { ChatConversation, ChatInbox } from '@/api/areas/chatTypes'
 import CloseDialog from '@/features/chatwork/CloseDialog.vue'
 import TransferDialog from '@/features/chatwork/TransferDialog.vue'
 import { useVisible } from '@/features/chatwork/useVisible'
 import { chatError } from '@/features/chat/chatErrors'
-import { useMessagesQuery, useSendMessage, useSetReadCursor } from '@/queries/chatWork'
-import { canSend, lastSeq } from './inbox'
+import { useReceived } from '@/composables/useDeliveredCursor'
+import {
+  useMessagesQuery,
+  useSendMessage,
+  useSendTyping,
+  useSetReadCursor,
+} from '@/queries/chatWork'
+import { useCustomerTyping } from '@/realtime/typing'
+import { createTypingSender } from '@/utils/receipts'
+import { canSend, highestCustomerSeq, lastSeq, receiptStatus } from './inbox'
 
 const props = defineProps<{
   workspaceId: string
@@ -39,18 +47,39 @@ const messages = useMessagesQuery(
 const send = useSendMessage(() => props.workspaceId)
 const setCursor = useSetReadCursor(() => props.workspaceId)
 
-const thread = computed<PanelMessage[]>(() =>
-  (messages.data.value ?? []).map((m) => ({
-    id: m.id,
-    side: m.senderType === 'CUSTOMER' ? 'start' : 'end',
-    author:
-      m.senderType === 'CUSTOMER'
-        ? name.value
-        : m.participantId === props.meId
-          ? 'You'
-          : 'Support team',
-    text: m.body,
-  })),
+// Ticks only on the caller's own messages, from the customer's cursors in the conversation.
+const thread = computed<ThreadMessage[]>(() =>
+  (messages.data.value ?? []).map((m) => {
+    if (m.senderType === 'CUSTOMER') {
+      return { id: m.id, author: 'customer', name: name.value, text: m.body, at: m.createdAt }
+    }
+    const own = m.participantId === props.meId
+    return {
+      id: m.id,
+      author: 'agent',
+      name: own ? 'You' : 'Support team',
+      text: m.body,
+      at: m.createdAt,
+      status: own ? receiptStatus(m.seq, props.conversation) : undefined,
+    }
+  }),
+)
+
+// The customer is typing: shown in the thread while the event is fresh (it expires by itself, see realtime/typing).
+const customerTyping = useCustomerTyping(() => props.conversation.id)
+const showTyping = computed(() => customerTyping.value && open.value && mine.value)
+
+// The agent's own typing, from the composer's input: true every 2 s at most, false when sent or after 4 s idle.
+const sendTypingTo = useSendTyping(() => props.workspaceId)
+const typingSender = createTypingSender((typing) => sendTypingTo(props.conversation.id, typing))
+onScopeDispose(typingSender.stop)
+
+// The dashboard has these messages: tell the server (once per value, never lower; see useDeliveredCursor).
+const received = useReceived(() => props.workspaceId)
+watch(
+  () => highestCustomerSeq(messages.data.value ?? []),
+  (seq) => seq > 0 && received(props.conversation.id, seq),
+  { immediate: true },
 )
 
 /** Unsent text, kept per conversation so switching does not lose it. */
@@ -66,8 +95,15 @@ const failedHere = computed(() =>
   failed.value?.conversationId === props.conversation.id ? failed.value : undefined,
 )
 
+watch(draft, (text, before) => {
+  if (!open.value || !mine.value) return
+  if (!text.trim()) typingSender.stop()
+  else if (text !== before) typingSender.input()
+})
+
 async function submit(text: string, clientMessageId: string = crypto.randomUUID()) {
   const conversationId = props.conversation.id
+  typingSender.stop()
   if (!canSend(text)) {
     drafts.value[conversationId] = text
     notify({
@@ -111,18 +147,21 @@ const transferring = ref(false)
 </script>
 
 <template>
-  <PConversationPanel
-    :thread-id="conversation.id"
-    :name="name"
-    :subtitle="`${conversation.subject ?? 'Web chat'} · ${open ? (mine ? 'Yours' : 'Open') : 'Closed'}`"
-    :messages="thread"
-    :state="messages.isError.value ? 'error' : messages.isPending.value ? 'loading' : 'ready'"
-    @retry="messages.refetch()"
+  <section
+    class="thread-panel"
+    data-part="conversation-panel"
+    :aria-label="`Conversation with ${name}`"
   >
-    <template #back>
+    <header class="thread-header">
       <slot name="back" />
-    </template>
-    <template #action>
+      <div class="thread-title">
+        <h2>{{ name }}</h2>
+        <p>
+          {{
+            `${conversation.subject ?? 'Web chat'} · ${open ? (mine ? 'Yours' : 'Open') : 'Closed'}`
+          }}
+        </p>
+      </div>
       <template v-if="open && mine">
         <PButton
           class="bf-btn bf-btn-outline"
@@ -141,41 +180,47 @@ const transferring = ref(false)
           Close chat
         </PButton>
       </template>
+    </header>
+    <div class="thread-body">
+      <PChatThread
+        :key="conversation.id"
+        :messages="thread"
+        :state="messages.isError.value ? 'error' : messages.isPending.value ? 'loading' : 'ready'"
+        :typing="showTyping ? name : false"
+        label="Messages"
+        @retry="messages.refetch()"
+      />
+    </div>
+    <PHandoffNotice v-if="!open">This chat is closed.</PHandoffNotice>
+    <PHandoffNotice v-else-if="!mine">This chat is not assigned to you.</PHandoffNotice>
+    <template v-if="open && mine">
+      <PAlert
+        v-if="failedHere"
+        color="error"
+        title="Your reply was not sent"
+        description="Your text is still in the box."
+        role="alert"
+      >
+        <template #actions>
+          <PButton
+            color="neutral"
+            variant="outline"
+            size="xs"
+            :loading="send.isPending.value"
+            @click="retry"
+          >
+            Retry
+          </PButton>
+        </template>
+      </PAlert>
+      <PReplyBox
+        v-model="draft"
+        :recipient="name"
+        submit-label="Send Reply →"
+        @send="(text: string) => submit(text)"
+      />
     </template>
-    <template #notice>
-      <PHandoffNotice v-if="!open">This chat is closed.</PHandoffNotice>
-      <PHandoffNotice v-else-if="!mine">This chat is not assigned to you.</PHandoffNotice>
-    </template>
-    <template #reply>
-      <template v-if="open && mine">
-        <PAlert
-          v-if="failedHere"
-          color="error"
-          title="Your reply was not sent"
-          description="Your text is still in the box."
-          role="alert"
-        >
-          <template #actions>
-            <PButton
-              color="neutral"
-              variant="outline"
-              size="xs"
-              :loading="send.isPending.value"
-              @click="retry"
-            >
-              Retry
-            </PButton>
-          </template>
-        </PAlert>
-        <PReplyBox
-          v-model="draft"
-          :recipient="name"
-          submit-label="Send Reply →"
-          @send="(text: string) => submit(text)"
-        />
-      </template>
-    </template>
-  </PConversationPanel>
+  </section>
   <CloseDialog
     v-model:open="closing"
     :workspace-id="workspaceId"
@@ -192,3 +237,38 @@ const transferring = ref(false)
     @transferred="emit('gone')"
   />
 </template>
+
+<style scoped>
+.thread-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.thread-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 67px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+}
+.thread-title {
+  flex: 1;
+  min-width: 0;
+}
+.thread-title h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.thread-title p {
+  color: var(--ui-text-muted);
+  font-size: 12px;
+}
+.thread-body {
+  flex: 1;
+  min-height: 0;
+}
+</style>
