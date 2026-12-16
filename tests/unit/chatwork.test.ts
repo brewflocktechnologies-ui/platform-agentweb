@@ -4,6 +4,7 @@ import { setActiveTenant } from '@/api/context'
 import { createHttpApi } from '@/api/http'
 import { createMockApi } from '@/api/mock'
 import { startHeartbeat } from '@/queries/chatWork'
+import { endPresence, setPresence } from '@/queries/presence'
 
 const NOW = Date.UTC(2026, 0, 1, 12)
 const WS = 'w-1'
@@ -106,6 +107,8 @@ describe('the mock agent', () => {
     )
     const page = await api.listChatMessages(WS, active.id)
     expect(page.items.map((m) => m.seq)).toEqual([1, 2, 3, 4])
+    const before = await api.listChatMessages(WS, active.id, { beforeSeq: 3 })
+    expect([before.items.map((m) => m.seq), before.hasMore]).toEqual([[1, 2], false])
     expect((await api.listChatMessages(WS, active.id, { afterSeq: 3 })).items).toHaveLength(1)
 
     const [waiting] = await api.listQueue(WS, general.id)
@@ -227,6 +230,8 @@ describe('the HTTP calls', () => {
     expect(last().url).toMatch(/queue-entries\/e1\/claim$/)
     await api.listChatMessages!(WS, 'c1', { afterSeq: 4 })
     expect(last().url).toMatch(/conversations\/c1\/messages\?afterSeq=4&limit=100$/)
+    await api.listChatMessages!(WS, 'c1', { beforeSeq: 9 })
+    expect(last().url).toMatch(/conversations\/c1\/messages\?beforeSeq=9&limit=100$/)
     await api.setReadCursor!(WS, 'c1', 7)
     expect(last()).toMatchObject({ method: 'PUT', body: { lastReadSeq: 7 } })
     await api.transferConversation!(WS, 'c1', 'i2')
@@ -246,7 +251,7 @@ describe('the HTTP calls', () => {
 })
 
 describe('the heartbeat', () => {
-  it('beats now and every 15 s, not while hidden, and ends the session when stopped', async () => {
+  it('beats now and every 15 s, also while hidden, and ends the session when stopped', async () => {
     vi.useFakeTimers()
     const beat = vi.fn(async () => undefined)
     const end = vi.fn(async () => undefined)
@@ -256,14 +261,50 @@ describe('the heartbeat', () => {
     expect(beat).toHaveBeenCalledTimes(2)
     const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
     await vi.advanceTimersByTimeAsync(30_000)
-    expect(beat).toHaveBeenCalledTimes(2)
+    expect(beat).toHaveBeenCalledTimes(4)
     hidden.mockReturnValue('visible')
     document.dispatchEvent(new Event('visibilitychange'))
-    expect(beat).toHaveBeenCalledTimes(3)
-    stop()
+    expect(beat).toHaveBeenCalledTimes(5)
+    window.dispatchEvent(new Event('pagehide'))
     expect(end).toHaveBeenCalledTimes(1)
+    stop()
+    expect(end).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(30_000)
-    expect(beat).toHaveBeenCalledTimes(3)
+    expect(beat).toHaveBeenCalledTimes(5)
     hidden.mockRestore()
+  })
+
+  it('takes its ticks from a Web Worker where there is one, and terminates it', () => {
+    let tick = () => {}
+    const posted: unknown[] = []
+    const terminate = vi.fn()
+    vi.stubGlobal(
+      'Worker',
+      class {
+        set onmessage(handler: () => void) {
+          tick = handler
+        }
+        postMessage = (m: unknown) => posted.push(m)
+        terminate = terminate
+      },
+    )
+    const beat = vi.fn(async () => undefined)
+    const stop = startHeartbeat(beat, async () => undefined, 15_000)
+    expect(posted).toEqual([15_000])
+    tick()
+    expect(beat).toHaveBeenCalledTimes(2)
+    stop()
+    expect(terminate).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it('ends the session once, when presence is ended before signing out or switching tenant', async () => {
+    const end = vi.fn(async () => undefined)
+    const stop = startHeartbeat(async () => undefined, end, 15_000)
+    setPresence(stop)
+    await endPresence()
+    await endPresence()
+    await stop()
+    expect(end).toHaveBeenCalledTimes(1)
   })
 })

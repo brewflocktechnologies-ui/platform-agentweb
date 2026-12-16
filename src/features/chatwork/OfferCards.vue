@@ -6,13 +6,15 @@ import type { ChatAssignment } from '@/api/areas/chatTypes'
 import { chatError } from '@/features/chat/chatErrors'
 import { secondsLeft, splitOffers } from '@/features/inbox/inbox'
 import { useAcceptOffer, useDeclineOffer } from '@/queries/chatWork'
+import { useWorkspaceStore } from '@/stores/workspace'
 import { useNow } from './useNow'
 
 const props = defineProps<{ workspaceId: string; offers: ChatAssignment[] }>()
 const router = useRouter()
 const { notify } = usePlatformToast()
-const accept = useAcceptOffer(() => props.workspaceId)
-const decline = useDeclineOffer(() => props.workspaceId)
+const accept = useAcceptOffer()
+const decline = useDeclineOffer()
+const workspaces = useWorkspaceStore()
 const now = useNow()
 
 const split = computed(() => splitOffers(props.offers, now.value))
@@ -48,10 +50,13 @@ const who = (o: ChatAssignment) => o.customerDisplayName ?? 'A customer'
 function answer(o: ChatAssignment, accepted: boolean) {
   const run = accepted ? accept : decline
   if (run.isPending.value) return
-  run.mutate(o.id, {
+  run.mutate(o, {
     onSuccess: () => {
       announce(accepted ? `You took the chat with ${who(o)}` : 'Offer declined')
-      if (accepted) void router.push(`/inbox/${o.conversationId}`)
+      if (!accepted) return
+      // The Inbox shows the selected workspace
+      workspaces.select(o.workspaceId)
+      void router.push(`/inbox/${o.conversationId}`)
     },
     onError: (e) =>
       notify({

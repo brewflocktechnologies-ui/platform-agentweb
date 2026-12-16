@@ -2,6 +2,7 @@ import { ApiError } from '../errors'
 import { chatState } from '../mock/chatWorld'
 import type { MockEnv, MockWorld } from '../mock/world'
 import type { ChatSuperviseApi } from './chatSupervise'
+import { MESSAGE_LIMIT } from './chatWork'
 import type { ChatConversation } from './chatTypes'
 
 const NOT_FOUND = () => new ApiError(404, 'No such conversation', 'CHAT_NOT_FOUND')
@@ -59,10 +60,12 @@ export function createChatSuperviseMock(env: MockEnv, world: MockWorld): ChatSup
       })
     },
     getSupervisedConversation: async (ws, id) => env.reply(structuredClone(find(ws, id).found)),
-    listSupervisedMessages: async (ws, id) => {
+    listSupervisedMessages: async (ws, id, { beforeSeq = Infinity } = {}) => {
       const { s, found } = find(ws, id)
-      const items = structuredClone(s.messages.get(id) ?? []).sort((a, b) => a.seq - b.seq)
-      return env.reply({ items, lastMessageSeq: found.lastMessageSeq, hasMore: false })
+      const upTo = (s.messages.get(id) ?? []).filter((m) => m.seq < beforeSeq)
+      const items = structuredClone(upTo.sort((a, b) => a.seq - b.seq).slice(-MESSAGE_LIMIT))
+      const hasMore = upTo.length > items.length
+      return env.reply({ items, lastMessageSeq: found.lastMessageSeq, hasMore })
     },
     superviseClose: async (ws, id) => {
       const { s, found } = find(ws, id)

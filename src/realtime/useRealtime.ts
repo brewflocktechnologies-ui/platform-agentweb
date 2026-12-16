@@ -18,6 +18,13 @@ const BURST_MS = 200
 export const pollEvery = (ms: number, live = state.value === 'live'): number =>
   live ? Math.max(ms, SAFETY_POLL_MS) : ms
 
+/**
+ * True when events may have been missed or the pace must change: on every (re)subscribe to live (what happened while
+ * the socket was away was not pushed) and on leaving live (timers set while live wait 30 s).
+ */
+export const liveChanged = (was: RealtimeState, now: RealtimeState): boolean =>
+  (was === 'live') !== (now === 'live')
+
 interface Entry {
   tenantId: string
   users: number
@@ -37,10 +44,9 @@ function open(tenantId: string, queryClient: QueryClient): Entry {
     // Not enrolled, no access, or live updates not set up: polling carries on, nothing to retry.
     isFinal: (e) => e instanceof ApiError && [403, 404, 503].includes(e.status),
     onState: (s) => {
-      const wasLive = state.value === 'live'
+      const changed = liveChanged(state.value, s)
       state.value = s
-      // Timers set while live wait 30 s: ask once now so they are set again at the usual pace.
-      if (wasLive && s !== 'live') refresh()
+      if (changed) refresh()
     },
     onEvent: (event) => {
       // Typing is ephemeral: it goes to its own small store and never refreshes a query.

@@ -88,9 +88,9 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
 
 - **Chat live updates are built** (`src/realtime`): `connection.ts` is the one adapter (Centrifugo SDK, the channels are in the
   token from `POST /agents/me/realtime/token`), `events.ts` validates and de-duplicates, `useRealtime.ts` shares one
-  connection between the Inbox and the supervisor list. An event only says that something changed: it invalidates the
+  connection between the Inbox and the supervisor page (supervisors get `queue.changed` only). An event only says that something changed: it invalidates the
   tenant's `chatwork`/`chatsupervise` queries and REST gives the data. While live, polling slows to a 30 s safety net
-  (`pollEvery`); when the connection is down or the person is not an agent, polling is as before. The mock answers with
+  (`pollEvery`); when the connection is down or the person has no channels, polling is as before. The mock answers with
   an in-page bus (`api/mock/localBus.ts`). Not built: AI streaming.
 
 - Realtime goes through Centrifugo's official SDK behind one adapter. Components never open a socket.
@@ -132,6 +132,7 @@ rules above stay the source of truth; a skill adds the steps.
 | `adding-server-data`         | New data or actions: `Api`, mock, query hooks, keys, stores; wiring a real backend    |
 | `testing-agentweb`           | Vitest and Playwright tests; a failing gate                                           |
 | `writing-typescript`         | Strict-mode errors, casts, types for API data                                         |
+| `chat-realtime`              | Live connection, heartbeat, offer cards, thread history                               |
 | `tanstack-vue-query`         | Query and mutation behaviour in Vue (derived from a community skill)                  |
 | `vue-pinia-best-practices`   | Stores: what belongs in one, reactivity, persistence (adapted from vuejs-ai)          |
 | `nuxt-ui`                    | What sits under a `P*` wrapper, and its API (adapted from the official Nuxt UI skill) |

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { setActiveTenant } from '@/api/context'
+import { endPresence } from '@/queries/presence'
 import { queryClient } from '@/queries/client'
 import { readStored, writeStored } from './storage'
 import { useWorkspaceStore } from './workspace'
@@ -19,6 +20,8 @@ export const useTenantStore = defineStore('tenant', () => {
 
   function select(id: string | null) {
     if (id === activeId.value) return
+    // First: ending the agent's session needs the tenant it was started in
+    void endPresence()
     activeId.value = id
     setActiveTenant(id)
     writeStored(KEY, { id })

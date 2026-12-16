@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/api'
+import EarlierThread from '@/components/EarlierThread.vue'
 import CreateAgentDialog from '@/features/agents/CreateAgentDialog.vue'
 
 beforeEach(() => setActivePinia(createPinia()))
@@ -59,5 +60,18 @@ describe('CreateAgentDialog', () => {
       description: 'Custom autonomous workspace assistant.',
     })
     create.mockRestore()
+  })
+})
+
+describe('EarlierThread', () => {
+  it('offers earlier messages only when there are some, and asks for them', async () => {
+    const wrapper = mount(EarlierThread, { props: { messages: [], hasEarlier: false } })
+    expect(wrapper.text()).not.toContain('Load earlier messages')
+    await wrapper.setProps({ hasEarlier: true })
+    const button = wrapper.findAll('button').find((b) => b.text() === 'Load earlier messages')!
+    await button.trigger('click')
+    expect(wrapper.emitted('earlier')).toHaveLength(1)
+    await wrapper.setProps({ failed: true })
+    expect(wrapper.text()).toContain('Earlier messages could not be loaded.')
   })
 })

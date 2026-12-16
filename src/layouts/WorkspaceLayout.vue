@@ -8,6 +8,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { useIsNarrow } from '@/composables/useIsNarrow'
 import AppSidebar from '@/features/shell/AppSidebar.vue'
 import AppTopbar from '@/features/shell/AppTopbar.vue'
+import OfferCards from '@/features/chatwork/OfferCards.vue'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
@@ -23,8 +24,8 @@ watch(
   { immediate: true },
 )
 
-// New-chat alerts (Inbox bubble, tab title, chime) for every page, mounted once here
-useChatAlerts()
+// Heartbeat, offers, Inbox bubble, tab title and chime for every page, mounted once here
+const { workspaceId: chatWorkspaceId, offers } = useChatAlerts()
 
 const menuOpen = ref(false)
 watch([() => route.path, narrow], () => (menuOpen.value = false))
@@ -47,6 +48,13 @@ watch([() => route.path, narrow], () => (menuOpen.value = false))
           </PNavDrawer>
         </template>
       </AppTopbar>
+      <!-- Under the top bar, not in the page: an offer must be seen wherever the agent is. -->
+      <OfferCards
+        v-if="chatWorkspaceId"
+        :key="chatWorkspaceId"
+        :workspace-id="chatWorkspaceId"
+        :offers="offers"
+      />
     </template>
     <RouterView v-slot="{ Component, route: current }">
       <Transition name="page" mode="out-in">

@@ -290,13 +290,14 @@ export function createChatWorkMock(env: MockEnv, world: MockWorld): ChatWorkApi 
         throw refuse(403, 'Not allowed', 'CHAT_FORBIDDEN')
       }
       const all = state.messages.get(id) ?? []
-      const { afterSeq } = options
+      const { afterSeq, beforeSeq = Infinity } = options
+      const upTo = all.filter((m) => m.seq < beforeSeq)
       const items =
         afterSeq === undefined
-          ? all.slice(-MESSAGE_LIMIT)
+          ? upTo.slice(-MESSAGE_LIMIT)
           : all.filter((m) => m.seq > afterSeq).slice(0, MESSAGE_LIMIT)
       const last = items.at(-1)?.seq ?? 0
-      const hasMore = afterSeq === undefined ? all.length > items.length : last < c.lastMessageSeq
+      const hasMore = afterSeq === undefined ? upTo.length > items.length : last < c.lastMessageSeq
       return env.reply({ items, lastMessageSeq: c.lastMessageSeq, hasMore })
     },
     async sendChatMessage(workspaceId, id, { clientMessageId, body }) {

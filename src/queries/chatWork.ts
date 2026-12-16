@@ -6,8 +6,9 @@ import { useActiveTenant } from '@/composables/useActiveTenant'
 import { lastSeq, mergeMessages } from '@/features/inbox/inbox'
 import { pollEvery } from '@/realtime/useRealtime'
 import { scoped } from './keys'
+import { setPresence } from './presence'
 
-/** How often each thing is asked again while the tab is visible (TanStack pauses hidden tabs by itself). */
+/** How often each thing is asked again while the tab is visible (TanStack pauses hidden tabs; offers go on). */
 export const POLL = { offers: 3000, messages: 3000, conversations: 5000, queue: 5000, agent: 10000 }
 export const HEARTBEAT_MS = 15_000
 
@@ -58,39 +59,59 @@ let tabSession: string | undefined
 export const clientSessionId = (): string => (tabSession ??= crypto.randomUUID())
 
 /**
- * Sends `beat` now and every `interval`, but not while the tab is hidden (it sends at once when it shows again),
- * and calls `end` when the page is hidden for good or `stop` is called. Returns `stop`.
+ * Calls `tick` every `ms`, from a Web Worker: browsers slow a hidden tab's own timers to once a minute, which is past
+ * the server's 45 s lease. Without `Worker` (tests) it is a plain timer. Returns the way to stop.
+ */
+function every(tick: () => void, ms: number): () => void {
+  if (typeof Worker === 'undefined') {
+    const timer = setInterval(tick, ms)
+    return () => clearInterval(timer)
+  }
+  const worker = new Worker(new URL('./heartbeat.worker.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = tick
+  worker.postMessage(ms)
+  return () => worker.terminate()
+}
+
+/**
+ * Sends `beat` now and every `interval`, also while the tab is hidden (and at once when it shows again), and calls
+ * `end` when the page is hidden for good or `stop` is called. Returns `stop`.
  */
 export function startHeartbeat(
   beat: () => Promise<unknown>,
   end: () => Promise<unknown>,
   interval = HEARTBEAT_MS,
-): () => void {
-  const send = () => {
-    if (document.visibilityState !== 'hidden') void beat().catch(() => undefined)
-  }
-  const onVisible = () => send()
-  const onHide = () => void end().catch(() => undefined)
+): () => Promise<unknown> {
+  const send = () => void beat().catch(() => undefined)
+  const onVisible = () => document.visibilityState !== 'hidden' && send()
+  const leave = () => end().catch(() => undefined)
+  const onHide = () => void leave()
+  let stopped = false
   send()
-  const timer = setInterval(send, interval)
+  const stopTimer = every(send, interval)
   document.addEventListener('visibilitychange', onVisible)
   window.addEventListener('pagehide', onHide)
   return () => {
-    clearInterval(timer)
+    if (stopped) return Promise.resolve()
+    stopped = true
+    stopTimer()
     document.removeEventListener('visibilitychange', onVisible)
     window.removeEventListener('pagehide', onHide)
-    onHide()
+    return leave()
   }
 }
 
-/** While `active` is true (the page is open and the person is enrolled) this tab keeps its session alive. */
+/**
+ * While `active` is true (the person is enrolled) this tab keeps its session alive. Called once, by the shell
+ * (`useChatAlerts`): one heartbeat per tab, on every page.
+ */
 export function useAgentHeartbeat(active: MaybeRefOrGetter<boolean>) {
-  let stop: (() => void) | undefined
+  let stop: (() => Promise<unknown>) | undefined
   const tenant = useActiveTenant()
   watch(
     [() => toValue(active), () => tenant.id.value],
     ([on, id]) => {
-      stop?.()
+      void stop?.()
       stop =
         on && id
           ? startHeartbeat(
@@ -98,10 +119,11 @@ export function useAgentHeartbeat(active: MaybeRefOrGetter<boolean>) {
               () => api.endSession(clientSessionId()),
             )
           : undefined
+      setPresence(stop)
     },
     { immediate: true },
   )
-  onScopeDispose(() => stop?.())
+  onScopeDispose(() => void stop?.())
 }
 
 export function useOffersQuery(workspaceId: Id, enabledIf: MaybeRefOrGetter<boolean> = true) {
@@ -111,6 +133,8 @@ export function useOffersQuery(workspaceId: Id, enabledIf: MaybeRefOrGetter<bool
     queryFn: () => api.listMyOffers(ws.value!),
     enabled: computed(() => enabled.value && toValue(enabledIf)),
     refetchInterval: () => pollEvery(POLL.offers),
+    // An offer runs out in seconds, and the agent may be in another tab.
+    refetchIntervalInBackground: true,
   })
 }
 
@@ -180,7 +204,8 @@ export function useMessagesQuery(
   return useQuery({
     queryKey: computed(messagesKey),
     queryFn: async (): Promise<ChatMessage[]> => {
-      let messages = client.getQueryData<ChatMessage[]>(messagesKey()) ?? []
+      const k = messagesKey()
+      let messages = client.getQueryData<ChatMessage[]>(k) ?? []
       // ponytail: at most 20 pages a poll; a thread longer than the gap since the last poll catches up next time.
       for (let page = 0; page < 20; page++) {
         const after = messages.length ? lastSeq(messages) : undefined
@@ -190,11 +215,26 @@ export function useMessagesQuery(
         messages = mergeMessages(messages, got.items)
         if (!got.hasMore || messages.length === 0 || after === undefined) break
       }
-      return messages
+      // Read again: earlier messages may have been added while this was on its way.
+      return mergeMessages(client.getQueryData<ChatMessage[]>(k) ?? [], messages)
     },
     enabled: computed(() => enabled.value && !!toValue(conversationId)),
     refetchInterval: () => (toValue(live) ? pollEvery(POLL.messages) : false),
     staleTime: 0,
+  })
+}
+
+/** The page of messages before `beforeSeq`, added to the thread's cache. */
+export function useEarlierMessages(workspaceId: Id) {
+  const client = useQueryClient()
+  const { ws, key } = useScope(workspaceId)
+  return useMutation({
+    mutationFn: (v: { conversationId: string; beforeSeq: number }) =>
+      api.listChatMessages(ws.value!, v.conversationId, { beforeSeq: v.beforeSeq }),
+    onSuccess: (page, v) =>
+      client.setQueryData<ChatMessage[]>(key('messages', v.conversationId), (old) =>
+        mergeMessages(old ?? [], page.items),
+      ),
   })
 }
 
@@ -208,10 +248,18 @@ function useWorkChange<V, R>(workspaceId: Id, change: (ws: string, v: V) => Prom
   })
 }
 
-export const useAcceptOffer = (ws: Id) =>
-  useWorkChange(ws, (w, id: string) => api.acceptOffer(w, id))
-export const useDeclineOffer = (ws: Id) =>
-  useWorkChange(ws, (w, id: string) => api.declineOffer(w, id))
+/** An offer is answered in its own workspace, which need not be the selected one: offers come tenant wide. */
+function useOfferAnswer(answer: (ws: string, id: string) => Promise<unknown>) {
+  const client = useQueryClient()
+  const tenant = useActiveTenant()
+  return useMutation({
+    mutationFn: (offer: { id: string; workspaceId: string }) => answer(offer.workspaceId, offer.id),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: scoped(tenant.id.value ?? 'none', 'chatwork') }),
+  })
+}
+export const useAcceptOffer = () => useOfferAnswer((ws, id) => api.acceptOffer(ws, id))
+export const useDeclineOffer = () => useOfferAnswer((ws, id) => api.declineOffer(ws, id))
 export const useClaimEntry = (ws: Id) => useWorkChange(ws, (w, id: string) => api.claimEntry(w, id))
 export const useCloseConversation = (ws: Id) =>
   useWorkChange(ws, (w, id: string) => api.closeConversation(w, id))

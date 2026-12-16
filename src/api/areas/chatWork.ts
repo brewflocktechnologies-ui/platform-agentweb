@@ -42,11 +42,14 @@ export interface ChatWorkApi {
   /** 409 CHAT_AGENT_NOT_ELIGIBLE, CHAT_CAPACITY_UNAVAILABLE, CHAT_QUEUE_ENTRY_NOT_WAITING. */
   claimEntry(workspaceId: string, entryId: string): Promise<ChatAssignment>
   getConversation(workspaceId: string, conversationId: string): Promise<ChatConversation>
-  /** Ascending by seq. Without `afterSeq`: the latest page. With it: the messages after that seq. */
+  /**
+   * Ascending by seq. Without options: the latest page. With `afterSeq` or `beforeSeq` (not both): the page after or
+   * before that seq. `hasMore` is about the direction asked for (without options: there are earlier ones).
+   */
   listChatMessages(
     workspaceId: string,
     conversationId: string,
-    options?: { afterSeq?: number },
+    options?: { afterSeq?: number; beforeSeq?: number },
   ): Promise<ChatMessagePage>
   /** The assigned agent only. The same `clientMessageId` with the same body returns the same message. */
   sendChatMessage(
@@ -208,7 +211,7 @@ export function createChatWorkHttp({ call, query }: HttpCore): ChatWorkApi {
     async listChatMessages(workspaceId, id, options = {}) {
       const raw = await call<{ items: RawMessage[]; lastMessageSeq: number; hasMore: boolean }>(
         'GET',
-        `${conversation(workspaceId, id)}/messages${query({ afterSeq: options.afterSeq, limit: MESSAGE_LIMIT })}`,
+        `${conversation(workspaceId, id)}/messages${query({ ...options, limit: MESSAGE_LIMIT })}`,
         tenant,
       )
       return { ...raw, items: raw.items.map(messageOf) }
