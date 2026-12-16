@@ -1,0 +1,232 @@
+/*
+  Google AI Studio look. Values come from the page's own CSS: Inter 14px/21px body text, 12px uppercase section labels,
+  a 40px row with a 12px radius for each sidebar entry, 16px/500 page title, 12px-radius cards with a half-pixel border
+  and a faint shadow, round icon buttons, #1c1c1c text and 68% / 56% greys.
+  Colours are in theme.css; this file only changes type, shape and spacing. Loaded last so it wins.
+  Inter is used when it is installed; the bundled Brewflock Sans is the fallback (no font is fetched from a CDN).
+*/
+:root {
+  --bf-radius-control: 12px;
+  --bf-studio-hover: var(--ui-bg-elevated);
+  --bf-studio-selected: #ececec;
+  --bf-studio-card-shadow: 0 0 0 0.5px rgba(28, 28, 28, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+.dark {
+  --bf-studio-selected: #2b2d2f;
+  --bf-studio-card-shadow: 0 0 0 0.5px #333537;
+}
+@theme {
+  --font-sans: Inter, 'Google Sans Text', 'Brewflock Sans', system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--ui-bg);
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: -0.003em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar: 220px, 18px side padding, 12px labels, 40px rows with a 12px radius, 1px between rows */
+[data-part~='side-nav'] {
+  border-inline-end: 1px solid var(--ui-border);
+  padding: 0 18px;
+  background: var(--ui-bg);
+}
+[data-part~='brand-name'] {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+[data-part~='side-nav'] [data-part~='section-label'],
+[data-part~='side-nav'] [data-part~='nav-section'] {
+  margin: 16px 0 0;
+  padding: 4px 8px;
+  color: var(--ui-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+[data-part~='side-nav-menu'] [data-slot='list'] {
+  gap: 1px;
+}
+[data-part~='side-nav-menu'] [data-slot='link'] {
+  height: 40px;
+  padding: 0 8px;
+  gap: 8px;
+  border-radius: 12px;
+  color: var(--ui-text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+}
+[data-part~='side-nav-menu'] [data-slot='link']:hover {
+  background: var(--bf-studio-hover);
+  color: var(--ui-text);
+}
+[data-part~='side-nav-menu'] [data-slot='link'][data-active] {
+  background: var(--bf-studio-selected);
+  color: var(--ui-text);
+  font-weight: 500;
+}
+[data-part~='brand'][data-variant='lockup'] [data-part~='brand-mark'] {
+  border-radius: 10px;
+}
+
+/* Top bar: 16px 20px 8px, no rule, a 16px/500 title */
+[data-part~='top-bar'] {
+  height: auto;
+  padding: 16px 20px 8px;
+  border-bottom: 0;
+  background: var(--ui-bg);
+}
+[data-part~='crumbs'] [data-slot='list'] {
+  gap: 4px;
+}
+[data-part~='crumbs'] [data-slot='link'],
+[data-part~='crumbs'] [data-slot='separator'] {
+  font-size: 14px;
+}
+[data-part~='crumbs'] [data-slot='item']:last-child [data-slot='link'] {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/* Icon buttons: round, no border until hovered, 4px apart */
+.bf-icon-btn,
+[data-part~='icon-action'] {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ui-text-muted);
+}
+.bf-icon-btn:hover,
+.bf-icon-btn:active,
+[data-part~='icon-action']:hover,
+[data-part~='icon-action']:active {
+  background: var(--bf-studio-hover);
+  color: var(--ui-text);
+}
+[data-part~='presence-toggle'] {
+  border-radius: 9999px;
+}
+
+/* Buttons: 12px radius, weight 500, no lift */
+.bf-btn,
+[data-part~='primary-action'],
+[data-part~='secondary-action'] {
+  border-radius: 12px;
+  font-weight: 500;
+}
+.bf-btn-primary:hover,
+[data-part~='primary-action']:hover {
+  transform: none;
+  box-shadow: none;
+  opacity: 0.9;
+}
+
+/* Page body */
+.screen-page {
+  padding: 20px 24px;
+}
+[data-part~='page-header'] h1,
+[data-part~='page-header'] [data-part~='page-title'] {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+[data-part~='page-header'] p {
+  color: var(--ui-text-muted);
+  font-size: 14px;
+}
+
+/* Cards and floating panels: 12px radius, half-pixel border, faint shadow, no lift */
+[data-part~='stat-card'],
+[data-part~='agent-card'] {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--bf-studio-card-shadow);
+}
+[data-part~='stat-card']:hover,
+[data-part~='agent-card']:hover {
+  transform: none;
+  box-shadow: var(--bf-studio-card-shadow);
+  background: var(--ui-bg-muted);
+}
+[data-slot='content']:has(> .bf-popover),
+[data-slot='content']:has(> [data-part~='account-menu']),
+[data-slot='content']:has(> [data-part~='notification-panel']),
+[data-slot='content']:has(> [data-part~='filter-panel']) {
+  border-radius: 12px;
+}
+
+/* Fields */
+.bf-input input,
+input[data-part~='auth-input'],
+input[data-part~='queue-search'] {
+  border-radius: 12px;
+}
+
+@media (max-width: 979px) {
+  .screen-page {
+    padding: 16px;
+  }
+}
+
+/* The page area is white like the sidebar; cards stand out by their hairline and shadow */
+[data-part~='workspace'] {
+  background-color: var(--ui-bg);
+}
+
+/* Sign-in: a plain white page, no coloured blobs, a quiet card, 12px-radius fields and button */
+[data-part~='blob-start'],
+[data-part~='blob-end'] {
+  opacity: 0;
+}
+[data-part~='auth-card'] {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--bf-studio-card-shadow);
+  background: var(--ui-bg);
+}
+[data-part~='auth-card'] input[data-part~='auth-input'] {
+  height: 40px;
+  padding: 0 16px 0 40px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+[data-part~='auth-card'] [data-part~='primary-action'] {
+  border-radius: 12px;
+}
+[data-part~='auth-card'] [data-part~='switch-action'] {
+  font-weight: 500;
+}
+[data-part~='stat'] {
+  border-radius: 12px;
+  box-shadow: var(--bf-studio-card-shadow);
+}
+[data-part~='brand'][data-variant='pill'] {
+  border-radius: 9999px;
+  box-shadow: var(--bf-studio-card-shadow);
+}
+[data-part~='split-auth'] {
+  background-color: var(--ui-bg);
+}
+[data-part~='split-auth'] h1 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+[data-part~='split-auth'] h2 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
