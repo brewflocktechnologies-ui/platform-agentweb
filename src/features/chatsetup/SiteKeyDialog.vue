@@ -59,9 +59,14 @@ async function copy(which: 'key' | 'snippet') {
           @click="copy('snippet')"
         />
       </div>
-      <pre class="site-code site-snippet" tabindex="0" aria-label="Embed snippet">{{
-        snippet
-      }}</pre>
+      <pre
+        class="site-code site-snippet"
+        role="textbox"
+        aria-readonly="true"
+        aria-multiline="true"
+        tabindex="0"
+        aria-label="Embed snippet"
+        >{{ snippet }}</pre>
       <p class="site-note">
         Put this tag on the pages that may show the chat. Each page's origin must be one of the
         site's allowed origins.

@@ -1,10 +1,11 @@
+import { trimChar } from '@/utils/trim'
 import { ApiError } from './errors'
 
 /**
  * The backend-for-frontend (BFF) that signs people in and proxies the API. Set `VITE_BFF_BASE` (e.g. `/bff`) to use
  * it; empty means the mock. The browser holds no token: the BFF keeps them and sets an HttpOnly session cookie.
  */
-export const bffBase = (import.meta.env.VITE_BFF_BASE ?? '').trim().replace(/\/+$/, '')
+export const bffBase = trimChar((import.meta.env.VITE_BFF_BASE ?? '').trim(), '/', 'end')
 export const bffConfigured = bffBase !== ''
 
 export interface BffSession {

@@ -1,5 +1,6 @@
 import { ApiError, type ChatInbox } from '@/api'
 import { chatError } from '@/features/chat/chatErrors'
+import { trimChar } from '@/utils/trim'
 
 /** A person's name for a user id: from the workspace members, else the id itself. */
 export type Person = { name: string; email: string | null }
@@ -15,7 +16,7 @@ export const inboxName = (inboxes: ChatInbox[], id: string) =>
  * person replaces in the snippet.
  */
 const originFrom = (value: string | undefined, local: string, placeholder: string) =>
-  (value ?? '').trim().replace(/\/+$/, '') || (import.meta.env.DEV ? local : placeholder)
+  trimChar((value ?? '').trim(), '/', 'end') || (import.meta.env.DEV ? local : placeholder)
 export const widgetOrigin = () =>
   originFrom(
     import.meta.env.VITE_WIDGET_ORIGIN,

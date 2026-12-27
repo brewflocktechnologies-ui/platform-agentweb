@@ -45,7 +45,7 @@ watch(capacity, () => (capacityError.value = ''))
 function submit() {
   if (enrol.isPending.value) return
   const raw = String(capacity.value ?? '').trim()
-  const n = raw === '' ? NaN : Number(raw)
+  const n = raw === '' ? Number.NaN : Number(raw)
   capacityError.value = capacityProblem(n) ?? ''
   personError.value = userId.value ? '' : 'Choose a person.'
   if (capacityError.value || personError.value) return

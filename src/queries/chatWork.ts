@@ -164,7 +164,12 @@ export function useInboxesQuery(workspaceId: Id) {
 export function useWaitingQuery(workspaceId: Id, inboxIds: MaybeRefOrGetter<string[]>) {
   const { ws, key, enabled } = useScope(workspaceId)
   return useQuery({
-    queryKey: computed(() => key('queue', [...toValue(inboxIds)].sort())),
+    queryKey: computed(() =>
+      key(
+        'queue',
+        [...toValue(inboxIds)].sort((a, b) => a.localeCompare(b)),
+      ),
+    ),
     queryFn: async (): Promise<ChatQueueEntry[]> => {
       const lists = await Promise.all(toValue(inboxIds).map((id) => api.listQueue(ws.value!, id)))
       return lists.flat().sort((a, b) => a.queuedAt - b.queuedAt)

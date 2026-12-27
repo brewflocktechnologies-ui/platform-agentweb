@@ -1,4 +1,5 @@
 import { ApiError, type TenantMember, type TenantStatus } from '@/api'
+import { trimChar } from '@/utils/trim'
 
 /** The rule the server enforces on a tenant key, so the form can say so before asking. */
 export const TENANT_KEY = /^[a-z][a-z0-9-]{2,62}$/
@@ -37,9 +38,8 @@ export function keyFromName(name: string): string {
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 63)
-  return /^[a-z]/.test(key) ? key : ''
+  const trimmed = trimChar(key, '-').slice(0, 63)
+  return /^[a-z]/.test(trimmed) ? trimmed : ''
 }
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
