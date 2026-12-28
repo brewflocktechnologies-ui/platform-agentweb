@@ -122,8 +122,7 @@ be written without Vue go in a plain `.ts` file with unit tests (see `features/i
 
 ## Skills
 
-Project skills live in `.claude/skills/` and load automatically when their description matches the task. The
-rules above stay the source of truth; a skill adds the steps.
+Skills live in the central `platform-skills` plugin ([brewflocktechnologies-ui/platform-skills](https://github.com/brewflocktechnologies-ui/platform-skills)), not in this repository. Load it with `claude --plugin-dir <your clone>`, or set `CLAUDE_CODE_PLUGIN_DIRS` to the clone. Invoke a skill as `platform-skills:<name>`. The rules above stay the source of truth; a skill adds the steps.
 
 | Skill                        | Use it when                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------- |
@@ -139,6 +138,4 @@ rules above stay the source of truth; a skill adds the steps.
 | `vue-best-practices`         | Component and composable design, reactivity (adapted from vuejs-ai)                   |
 | `vue-testing-best-practices` | Flaky, brittle or teleport-related Vue tests (adapted from vuejs-ai)                  |
 
-The last five are adapted from published MIT-licensed skills. Each records its origin, commit, licence and what
-was changed in a "Source" section, with the licence text beside it. When updating one from upstream, re-read
-the new text in full, keep this repository's rules on top, and update that section.
+The last five are adapted from published MIT-licensed skills; their source and licence are kept with them in the central repository.
