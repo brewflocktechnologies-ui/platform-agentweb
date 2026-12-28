@@ -24,6 +24,10 @@ function fakeBff(replies: Record<string, Reply>) {
   return { calls, replies }
 }
 
+// Each test loads the whole router (every page and Nuxt UI) fresh, which takes more than the 5 s default, and
+// longer still under coverage instrumentation.
+vi.setConfig({ testTimeout: 30_000 })
+
 // The BFF is configured when VITE_BFF_BASE is set at load time, so load the app fresh with it set
 async function realApp() {
   vi.stubEnv('VITE_BFF_BASE', '/bff')
